@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS — quotaback</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1c1a; --sub: #6b6862; --line: #d9d5cb;
+  --band: #f3f1ea; --group: #eae6da; --node: #ffffff; --edge: #8a867d;
+  --if: #2a5fa8; --if-bg: #e6eefa; --ng: #b3401f; --ng-bg: #fbe6de; --code: #f3f1ea;
+  --data: #f6f0dc; --warn: #a86a00; --warn-bg: #fbefd2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614; --panel: #1f1e1b; --ink: #ece9e2; --sub: #a09c93; --line: #3a3832;
+    --band: #1b1a18; --group: #272622; --node: #2f2e2a; --edge: #8d897f;
+    --if: #8db8f5; --if-bg: #1c2a40; --ng: #ff9d7c; --ng-bg: #43231a; --code: #2a2824;
+    --data: #3a3622; --warn: #f0b955; --warn-bg: #3b2f14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.65 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 28px 0 8px; }
+.meta { color: var(--sub); font-size: 13px; margin: 2px 0 12px; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+nav.tabs button { font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer; background: none; color: var(--sub);
+  border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+section.tab[hidden] { display: none; }
+figure { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px; }
+figcaption { color: var(--sub); font-size: 13px; margin-top: 8px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--sub); margin: 0 2px 8px; }
+.bar button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); cursor: pointer; white-space: nowrap; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 12px; }
+@media (max-width: 800px) { .wrap { grid-template-columns: 1fr; } }
+svg.cv { width: 100%; height: 640px; display: block; border-radius: 8px; cursor: grab; touch-action: none; user-select: none;
+  background-color: var(--band); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 20px 20px; }
+aside.side { font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-wrap: anywhere;
+  max-height: 640px; overflow-y: auto; }
+aside.side h3 { margin: 0; font-size: 14px; }
+aside.side h4 { margin: 12px 0 2px; font-size: 12px; color: var(--sub); }
+aside.side p { margin: 0 0 4px; }
+aside.side .hint { color: var(--sub); }
+aside.side .nt { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 6px 8px; margin: 6px 0; border-radius: 0 6px 6px 0; }
+aside.side .nt small { color: var(--sub); display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--sub); margin: 10px 2px 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 22px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.n { background: var(--node); border: 1.5px solid var(--edge); }
+.sw.i { background: var(--if-bg); border: 1.5px dashed var(--if); }
+.sw.x { background: var(--ng-bg); border: 2px solid var(--ng); }
+.sw.e { border: 1.5px dashed var(--edge); border-radius: 8px; }
+.sw.w { background: var(--warn); border-radius: 50%; width: 14px; height: 14px; }
+.ln { width: 26px; height: 0; border-top: 2px solid var(--edge); display: inline-block; }
+.ln.d { border-top-style: dashed; }
+.ln.x { border-top-color: var(--ng); border-top-width: 3px; }
+.ln.b { border-top-color: var(--if); border-top-style: dashed; }
+.ln.w { border-top-color: var(--warn); border-top-style: dotted; border-top-width: 3px; }
+
+.grp rect { fill: var(--group); }
+.grp text { fill: var(--sub); font-size: 12px; font-weight: 600; }
+.nd { cursor: pointer; }
+.nd .box { fill: var(--node); stroke: var(--edge); stroke-width: 1.3; }
+.nd.bnd .box { fill: var(--if-bg); stroke: var(--if); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.nd.ext .box { fill: var(--panel); stroke-dasharray: 4 3; }
+.nd.byp .box { fill: var(--ng-bg); stroke: var(--ng); stroke-width: 2; stroke-dasharray: none; }
+.nd.sel .box { stroke: var(--ink); stroke-width: 3; stroke-dasharray: none; }
+.nd .nm { fill: var(--ink); font-size: 13px; }
+.nd .sb { fill: var(--sub); font-size: 10.5px; }
+.nd .head { fill: var(--data); }
+.nd.byp .head { fill: var(--ng-bg); }
+.nd .file { font: 600 13px ui-monospace, "SF Mono", Menlo, monospace; fill: var(--ink); }
+.nd .sep { stroke: var(--line); }
+.nd .fname { font: 12px ui-monospace, "SF Mono", Menlo, monospace; fill: var(--ink); }
+.nd .ftype { font-size: 10.5px; fill: var(--sub); }
+.nd .key { font-size: 10px; font-weight: 700; fill: var(--if); }
+.bdg circle { fill: var(--ng); }
+.bdg.w circle { fill: var(--warn); }
+.bdg text { fill: var(--bg); font-size: 11px; font-weight: 700; }
+.ed { fill: none; stroke: var(--edge); stroke-width: 1.2; opacity: 0.6; }
+.ed.impl { stroke: var(--if); stroke-dasharray: 5 3; opacity: 1; }
+.ed.byp { stroke: var(--ng); stroke-width: 2.4; opacity: 1; }
+.ed.contain, .ed.fk, .ed.ref { stroke-width: 1.5; opacity: 1; }
+.ed.ref { stroke-dasharray: 6 4; }
+.ed.ntc { stroke: var(--warn); stroke-dasharray: 3 4; stroke-width: 2.2; opacity: 1; }
+.el { font-size: 11px; fill: var(--sub); paint-order: stroke; stroke: var(--band); stroke-width: 4px; }
+.el.byp { fill: var(--ng); font-weight: 700; }
+.el.ntc { fill: var(--warn); font-weight: 600; }
+.dim { opacity: 0.13; }
+
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: var(--panel); min-width: 720px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+th { background: var(--band); font-weight: 600; white-space: nowrap; }
+code { font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.none { color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ATLAS — quotaback</h1>
+  <p class="meta">確認したコミット 21fb420</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="types" aria-selected="true">型と境界</button>
+    <button role="tab" data-t="data" aria-selected="false">データ</button>
+    <button role="tab" data-t="ext" aria-selected="false">外との接点</button>
+  </nav>
+
+  <section class="tab" id="tab-types">
+    <p class="meta" id="meta-types"></p>
+    <figure>
+      <div class="bar"><span>箱を押すと、つながる線だけが残ります。背景をドラッグで移動、ホイールで拡大縮小、箱をドラッグで並べ替え</span>
+        <button type="button" data-fit="types">全体を表示</button></div>
+      <div class="wrap"><svg class="cv" id="cv-types" role="img" aria-label="型と、使う・実装するの関係。境界になっている型と、境界を通らない参照"></svg>
+        <aside class="side" id="side-types"></aside></div>
+      <div class="legend">
+        <span><i class="sw n"></i>型</span>
+        <span><i class="sw i"></i>境界になっている型</span>
+        <span><i class="sw x"></i>境界の向こうを名指ししている型（丸は参照の数）</span>
+        <span><i class="ln"></i>使う</span>
+        <span><i class="ln b"></i>実装する</span>
+        <span><i class="ln x"></i>境界を通らない参照</span>
+        <span><i class="sw w"></i>気づき</span>
+      </div>
+      <figcaption>図に出していない型は、下の表にあります。箱を押すと、図に出していない型への参照も右に出ます。</figcaption>
+    </figure>
+    <h2>境界の一覧</h2>
+    <div id="tbl-boundaries"></div>
+    <h2>境界を通らない参照</h2>
+    <div id="tbl-bypass"></div>
+    <h2>図に出していない型</h2>
+    <div id="tbl-types-rest"></div>
+    <h2>気づき</h2>
+    <div id="ntc-types"></div>
+  </section>
+
+  <section class="tab" id="tab-data" hidden>
+    <p class="meta" id="meta-data"></p>
+    <figure>
+      <div class="bar"><span>箱を押すと、読み書きする場所が出ます。背景をドラッグで移動、ホイールで拡大縮小、箱をドラッグで並べ替え</span>
+        <button type="button" data-fit="data">全体を表示</button></div>
+      <div class="wrap"><svg class="cv" id="cv-data" role="img" aria-label="保存するデータの項目と、データどうしのつながり"></svg>
+        <aside class="side" id="side-data"></aside></div>
+      <div class="legend">
+        <span><b style="color:var(--if)">鍵</b> キーになる項目</span>
+        <span><i class="ln"></i>中に含む、外部キー</span>
+        <span><i class="ln d"></i>キーで参照する（守っているのはコード）</span>
+        <span><i class="sw x"></i>窓口に無い型が読み書きするデータ（丸は場所の数）</span>
+        <span><i class="ln w"></i>気づきが付いた線</span>
+        <span>端の縦棒は 1、三つ又は多</span>
+      </div>
+      <figcaption>箱の見出しは、データの名前、中身の型、窓口の型です。</figcaption>
+    </figure>
+    <h2>読み書きの一覧</h2>
+    <div id="tbl-access"></div>
+    <h2>図に出していないデータ</h2>
+    <div id="tbl-data-rest"></div>
+    <h2>気づき</h2>
+    <div id="ntc-data"></div>
+  </section>
+
+  <section class="tab" id="tab-ext" hidden>
+    <p class="meta" id="meta-ext"></p>
+    <figure>
+      <div class="bar"><span>箱を押すと、つながる線だけが残ります。背景をドラッグで移動、ホイールで拡大縮小、箱をドラッグで並べ替え</span>
+        <button type="button" data-fit="ext">全体を表示</button></div>
+      <div class="wrap"><svg class="cv" id="cv-ext" role="img" aria-label="外から入ってくる口、外に触る型、出ていく先"></svg>
+        <aside class="side" id="side-ext"></aside></div>
+      <div class="legend">
+        <span><i class="sw n"></i>型</span>
+        <span><i class="sw e"></i>外のもの</span>
+        <span><i class="sw x"></i>触る型が 2 つ以上ある外のもの（丸は型の数）</span>
+        <span><i class="ln"></i>触る（矢印は、はたらきかける向き）</span>
+        <span><i class="ln x"></i>窓口が 1 つにまとまっていない</span>
+        <span><i class="sw w"></i>気づき</span>
+      </div>
+      <figcaption>自分で持つデータは、データのタブにあります。</figcaption>
+    </figure>
+    <h2>外のものの一覧</h2>
+    <div id="tbl-things"></div>
+    <h2>気づき</h2>
+    <div id="ntc-ext"></div>
+  </section>
+</main>
+
+<script id="payload" type="application/json">{"atlas":{"version":1,"repo":"quotaback","commit":"21fb420","scope":{"roots":["Sources/Quotaback"],"excluded":["Tests","scripts"]},"types":{"nodes":[{"id":"AccountLogin","name":"AccountLogin","kind":"enum","place":{"file":"Sources/Quotaback/AccountLogin.swift","lines":[4]}},{"id":"LoginMenuActions","name":"LoginMenuActions","kind":"class","place":{"file":"Sources/Quotaback/AccountLogin.swift","lines":[76]}},{"id":"AnalyticsWindowController","name":"AnalyticsWindowController","kind":"class","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[8]}},{"id":"AnalyticsWindow","name":"AnalyticsWindow","kind":"class","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[51]}},{"id":"AnalyticsView","name":"AnalyticsView","kind":"struct","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[62]}},{"id":"AnalyticsCharts","name":"AnalyticsCharts","kind":"struct","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[74]}},{"id":"HeatLayout","name":"HeatLayout","kind":"enum","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[270]}},{"id":"HeatCellView","name":"HeatCellView","kind":"struct","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[280]}},{"id":"Stripes","name":"Stripes","kind":"struct","place":{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[306]}},{"id":"AppDelegate","name":"AppDelegate","kind":"class","place":{"file":"Sources/Quotaback/App.swift","lines":[10]}},{"id":"UsagePanel","name":"UsagePanel","kind":"struct","place":{"file":"Sources/Quotaback/App.swift","lines":[162]}},{"id":"ListHeightKey","name":"ListHeightKey","kind":"struct","place":{"file":"Sources/Quotaback/App.swift","lines":[229]}},{"id":"LoginItem","name":"LoginItem","kind":"enum","place":{"file":"Sources/Quotaback/App.swift","lines":[235]}},{"id":"AccountSection","name":"AccountSection","kind":"struct","place":{"file":"Sources/Quotaback/App.swift","lines":[245]}},{"id":"UsageBar","name":"UsageBar","kind":"struct","place":{"file":"Sources/Quotaback/App.swift","lines":[403]}},{"id":"WindowRow","name":"WindowRow","kind":"struct","place":{"file":"Sources/Quotaback/App.swift","lines":[419]}},{"id":"BrowserLogin","name":"BrowserLogin","kind":"class","place":{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[6]}},{"id":"BrowserLogin.Presentation","name":"Presentation","kind":"enum","place":{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[7]},"in":"BrowserLogin"},{"id":"BrowserLoginView","name":"BrowserLoginView","kind":"struct","place":{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[238]}},{"id":"ClaudeProvider","name":"ClaudeProvider","kind":"struct","place":{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[4]}},{"id":"RawResponseFiles","name":"RawResponseFiles","kind":"struct","place":{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[72]}},{"id":"CredentialSource","name":"CredentialSource","kind":"struct","place":{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[6]}},{"id":"UsageClient","name":"UsageClient","kind":"enum","place":{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[3]}},{"id":"UsageClient.Money","name":"Money","kind":"struct","place":{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[82]},"in":"UsageClient"},{"id":"UsageRequestGate","name":"UsageRequestGate","kind":"actor","place":{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[4]}},{"id":"UsageRequestGate.State","name":"State","kind":"struct","place":{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[8]},"in":"UsageRequestGate"},{"id":"CodexProvider","name":"CodexProvider","kind":"struct","place":{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[8]}},{"id":"CodexHome","name":"CodexHome","kind":"struct","place":{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[25]}},{"id":"CodexRolloutReader","name":"CodexRolloutReader","kind":"enum","place":{"file":"Sources/Quotaback/Codex/CodexRolloutReader.swift","lines":[12]}},{"id":"CodexRolloutReader.Event","name":"Event","kind":"struct","place":{"file":"Sources/Quotaback/Codex/CodexRolloutReader.swift","lines":[13]},"in":"CodexRolloutReader"},{"id":"ActivityLog","name":"ActivityLog","kind":"enum","place":{"file":"Sources/Quotaback/Core/ActivityLog.swift","lines":[5]}},{"id":"AnalyticsInput","name":"AnalyticsInput","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[4]}},{"id":"AnalyticsInput.LiveWindow","name":"LiveWindow","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[6]},"in":"AnalyticsInput"},{"id":"AnalyticsModel","name":"AnalyticsModel","kind":"enum","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[27]}},{"id":"AnalyticsModel.CycleBar","name":"CycleBar","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[37]},"in":"AnalyticsModel"},{"id":"AnalyticsModel.CycleSeries","name":"CycleSeries","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[46]},"in":"AnalyticsModel"},{"id":"AnalyticsModel.HeatCell","name":"HeatCell","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[86]},"in":"AnalyticsModel"},{"id":"AnalyticsModel.BurnPoint","name":"BurnPoint","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[118]},"in":"AnalyticsModel"},{"id":"AnalyticsModel.BurnPoint.Kind","name":"Kind","kind":"enum","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[119]},"in":"AnalyticsModel.BurnPoint"},{"id":"AnalyticsModel.LimitMark","name":"LimitMark","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[169]},"in":"AnalyticsModel"},{"id":"AnalyticsModel.LimitMark.Kind","name":"Kind","kind":"enum","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[170]},"in":"AnalyticsModel.LimitMark"},{"id":"AnalyticsModel.Run","name":"Run","kind":"struct","place":{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[203]},"in":"AnalyticsModel"},{"id":"WindowEstimate","name":"WindowEstimate","kind":"struct","place":{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[4]}},{"id":"WindowEstimate.Value","name":"Value","kind":"enum","place":{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[5]},"in":"WindowEstimate"},{"id":"WindowEstimate.NextReset","name":"NextReset","kind":"enum","place":{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[14]},"in":"WindowEstimate"},{"id":"Estimator","name":"Estimator","kind":"enum","place":{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[47]}},{"id":"Language","name":"Language","kind":"enum","place":{"file":"Sources/Quotaback/Core/L10n.swift","lines":[4]}},{"id":"L10n","name":"L10n","kind":"enum","place":{"file":"Sources/Quotaback/Core/L10n.swift","lines":[25]}},{"id":"AccountKey","name":"AccountKey","kind":"struct","place":{"file":"Sources/Quotaback/Core/Observation.swift","lines":[4]}},{"id":"Cadence","name":"Cadence","kind":"enum","place":{"file":"Sources/Quotaback/Core/Observation.swift","lines":[24]}},{"id":"WindowObservation","name":"WindowObservation","kind":"struct","place":{"file":"Sources/Quotaback/Core/Observation.swift","lines":[35]}},{"id":"ObservationBatch","name":"ObservationBatch","kind":"struct","place":{"file":"Sources/Quotaback/Core/Observation.swift","lines":[48]}},{"id":"CycleSummary","name":"CycleSummary","kind":"struct","place":{"file":"Sources/Quotaback/Core/Observation.swift","lines":[58]}},{"id":"ObservationLog","name":"ObservationLog","kind":"struct","place":{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[7]}},{"id":"ObservationLog.LegacySnapshot","name":"LegacySnapshot","kind":"struct","place":{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[52]},"in":"ObservationLog"},{"id":"ObservationLog.LegacySnapshot.Window","name":"Window","kind":"struct","place":{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[53]},"in":"ObservationLog.LegacySnapshot"},{"id":"ObservationLog.Point","name":"Point","kind":"struct","place":{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[204]},"in":"ObservationLog"},{"id":"PollSchedule","name":"PollSchedule","kind":"enum","place":{"file":"Sources/Quotaback/Core/PollSchedule.swift","lines":[6]}},{"id":"UsageProvider","name":"UsageProvider","kind":"protocol","place":{"file":"Sources/Quotaback/Core/Provider.swift","lines":[4]}},{"id":"Providers","name":"Providers","kind":"enum","place":{"file":"Sources/Quotaback/Core/Provider.swift","lines":[9]}},{"id":"PollTarget","name":"PollTarget","kind":"struct","place":{"file":"Sources/Quotaback/Core/Provider.swift","lines":[19]}},{"id":"RawResponseStore","name":"RawResponseStore","kind":"protocol","place":{"file":"Sources/Quotaback/Core/Provider.swift","lines":[37]}},{"id":"FetchedUsage","name":"FetchedUsage","kind":"struct","place":{"file":"Sources/Quotaback/Core/Provider.swift","lines":[44]}},{"id":"UsageEngine","name":"UsageEngine","kind":"actor","place":{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[4]}},{"id":"UsageEngine.Outcome","name":"Outcome","kind":"enum","place":{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[39]},"in":"UsageEngine"},{"id":"UsageEngine.Report","name":"Report","kind":"struct","place":{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[57]},"in":"UsageEngine"},{"id":"AccountView","name":"AccountView","kind":"struct","place":{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[309]}},{"id":"UsageError","name":"UsageError","kind":"enum","place":{"file":"Sources/Quotaback/Core/UsageError.swift","lines":[4]}},{"id":"Main","name":"Main","kind":"enum","place":{"file":"Sources/Quotaback/Main.swift","lines":[6]}},{"id":"AccountConfig","name":"AccountConfig","kind":"struct","place":{"file":"Sources/Quotaback/Models.swift","lines":[4]}},{"id":"AccountConfig.CodingKeys","name":"CodingKeys","kind":"enum","place":{"file":"Sources/Quotaback/Models.swift","lines":[29]},"in":"AccountConfig"},{"id":"AppConfig","name":"AppConfig","kind":"struct","place":{"file":"Sources/Quotaback/Models.swift","lines":[60]}},{"id":"ProviderIcon","name":"ProviderIcon","kind":"enum","place":{"file":"Sources/Quotaback/ProviderIcon.swift","lines":[6]}},{"id":"UsageStore","name":"UsageStore","kind":"class","place":{"file":"Sources/Quotaback/UsageStore.swift","lines":[6]}}],"refs":[{"id":"AccountConfig\u003eAccountKey","from":"AccountConfig","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Models.swift","lines":[26]}]},{"id":"AccountConfig\u003eClaudeProvider","from":"AccountConfig","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/Models.swift","lines":[16,44]}]},{"id":"AccountLogin\u003eAccountKey","from":"AccountLogin","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[6,41,49,53,61]}]},{"id":"AccountLogin\u003eBrowserLogin","from":"AccountLogin","to":"BrowserLogin","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[11,12]}]},{"id":"AccountLogin\u003eClaudeProvider","from":"AccountLogin","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[43,50,55,62]}]},{"id":"AccountLogin\u003eCodexProvider","from":"AccountLogin","to":"CodexProvider","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[44,56]}]},{"id":"AccountLogin\u003eLoginMenuActions","from":"AccountLogin","to":"LoginMenuActions","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[8,17,21,26,30]}]},{"id":"AccountSection\u003eAccountLogin","from":"AccountSection","to":"AccountLogin","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[335,337]}]},{"id":"AccountSection\u003eAccountView","from":"AccountSection","to":"AccountView","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[246]}]},{"id":"AccountSection\u003eBrowserLogin","from":"AccountSection","to":"BrowserLogin","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[249]}]},{"id":"AccountSection\u003eL10n","from":"AccountSection","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[305,363,365,395,397,398]}]},{"id":"AccountSection\u003eProviderIcon","from":"AccountSection","to":"ProviderIcon","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[377]}]},{"id":"AccountSection\u003eWindowRow","from":"AccountSection","to":"WindowRow","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[285,289]}]},{"id":"AccountView\u003eAccountKey","from":"AccountView","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[310]}]},{"id":"AccountView\u003eClaudeProvider","from":"AccountView","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[328]}]},{"id":"AccountView\u003eCodexProvider","from":"AccountView","to":"CodexProvider","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[329]}]},{"id":"AccountView\u003eWindowEstimate","from":"AccountView","to":"WindowEstimate","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[317,336]}]},{"id":"ActivityLog\u003eAppConfig","from":"ActivityLog","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Core/ActivityLog.swift","lines":[6]}]},{"id":"AnalyticsCharts\u003eAnalyticsInput","from":"AnalyticsCharts","to":"AnalyticsInput","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[75]}]},{"id":"AnalyticsCharts\u003eAnalyticsModel","from":"AnalyticsCharts","to":"AnalyticsModel","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[106,169,181,215,231]}]},{"id":"AnalyticsCharts\u003eHeatCellView","from":"AnalyticsCharts","to":"HeatCellView","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[126]}]},{"id":"AnalyticsCharts\u003eHeatLayout","from":"AnalyticsCharts","to":"HeatLayout","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[115,119,133,134,143,148]}]},{"id":"AnalyticsCharts\u003eL10n","from":"AnalyticsCharts","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[79,80,95,163,183,186,190,197,207,209,232,241,242,262]}]},{"id":"AnalyticsCharts\u003eWindowRow","from":"AnalyticsCharts","to":"WindowRow","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[241,242]}]},{"id":"AnalyticsInput\u003eAccountKey","from":"AnalyticsInput","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[7,17,21]}]},{"id":"AnalyticsInput\u003eCycleSummary","from":"AnalyticsInput","to":"CycleSummary","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[15]}]},{"id":"AnalyticsInput\u003eUsageEngine","from":"AnalyticsInput","to":"UsageEngine","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[22]}]},{"id":"AnalyticsInput\u003eWindowEstimate","from":"AnalyticsInput","to":"WindowEstimate","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[8]}]},{"id":"AnalyticsModel\u003eAccountKey","from":"AnalyticsModel","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[47,101,139]}]},{"id":"AnalyticsModel\u003eAnalyticsInput","from":"AnalyticsModel","to":"AnalyticsInput","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[139]}]},{"id":"AnalyticsModel\u003eCycleSummary","from":"AnalyticsModel","to":"CycleSummary","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[31,57,101]}]},{"id":"AnalyticsModel\u003ePollSchedule","from":"AnalyticsModel","to":"PollSchedule","kind":"use","places":[{"file":"Sources/Quotaback/Core/AnalyticsModel.swift","lines":[29]}]},{"id":"AnalyticsView\u003eAnalyticsCharts","from":"AnalyticsView","to":"AnalyticsCharts","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[67]}]},{"id":"AnalyticsView\u003eUsageStore","from":"AnalyticsView","to":"UsageStore","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[63]}]},{"id":"AnalyticsWindowController\u003eAnalyticsView","from":"AnalyticsWindowController","to":"AnalyticsView","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[37]}]},{"id":"AnalyticsWindowController\u003eAnalyticsWindow","from":"AnalyticsWindowController","to":"AnalyticsWindow","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[33]}]},{"id":"AnalyticsWindowController\u003eL10n","from":"AnalyticsWindowController","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[18,25]}]},{"id":"AnalyticsWindowController\u003eUsageStore","from":"AnalyticsWindowController","to":"UsageStore","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[9,13]}]},{"id":"AppConfig\u003eAccountConfig","from":"AppConfig","to":"AccountConfig","kind":"use","places":[{"file":"Sources/Quotaback/Models.swift","lines":[63,113]}]},{"id":"AppConfig\u003eAccountKey","from":"AppConfig","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Models.swift","lines":[105,120]}]},{"id":"AppConfig\u003eCredentialSource","from":"AppConfig","to":"CredentialSource","kind":"use","places":[{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[49,50,54,56,57]},{"file":"Sources/Quotaback/Models.swift","lines":[65]}]},{"id":"AppDelegate\u003eAnalyticsWindowController","from":"AppDelegate","to":"AnalyticsWindowController","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[15,32]}]},{"id":"AppDelegate\u003eBrowserLogin","from":"AppDelegate","to":"BrowserLogin","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[24]}]},{"id":"AppDelegate\u003eL10n","from":"AppDelegate","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[74,79,85,101]}]},{"id":"AppDelegate\u003eLoginItem","from":"AppDelegate","to":"LoginItem","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[78,81,98]}]},{"id":"AppDelegate\u003eUsagePanel","from":"AppDelegate","to":"UsagePanel","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[34]}]},{"id":"AppDelegate\u003eUsageStore","from":"AppDelegate","to":"UsageStore","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[11,31]}]},{"id":"BrowserLogin\u003eAccountKey","from":"BrowserLogin","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[10,31,35,43]}]},{"id":"BrowserLogin\u003eAccountLogin","from":"BrowserLogin","to":"AccountLogin","kind":"use","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[35,48,60]}]},{"id":"BrowserLogin\u003eBrowserLoginView","from":"BrowserLogin","to":"BrowserLoginView","kind":"use","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[218]}]},{"id":"BrowserLogin\u003eClaudeProvider","from":"BrowserLogin","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[57]}]},{"id":"BrowserLoginView\u003eBrowserLogin","from":"BrowserLoginView","to":"BrowserLogin","kind":"use","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[239]}]},{"id":"ClaudeProvider\u003eAppConfig","from":"ClaudeProvider","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[7]}]},{"id":"ClaudeProvider\u003eCadence","from":"ClaudeProvider","to":"Cadence","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[38,48]}]},{"id":"ClaudeProvider\u003eCredentialSource","from":"ClaudeProvider","to":"CredentialSource","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[9,22,31]}]},{"id":"ClaudeProvider\u003eFetchedUsage","from":"ClaudeProvider","to":"FetchedUsage","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[28,30]}]},{"id":"ClaudeProvider\u003ePollTarget","from":"ClaudeProvider","to":"PollTarget","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[7,10]}]},{"id":"ClaudeProvider\u003eRawResponseFiles","from":"ClaudeProvider","to":"RawResponseFiles","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[8,28]}]},{"id":"ClaudeProvider\u003eUsageClient","from":"ClaudeProvider","to":"UsageClient","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[18,30]}]},{"id":"ClaudeProvider\u003eUsageProvider","from":"ClaudeProvider","to":"UsageProvider","kind":"implement","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[4]}]},{"id":"CodexHome\u003eCodexRolloutReader","from":"CodexHome","to":"CodexRolloutReader","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[81,96]}]},{"id":"CodexHome\u003eFetchedUsage","from":"CodexHome","to":"FetchedUsage","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[80,89]}]},{"id":"CodexHome\u003eL10n","from":"CodexHome","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[82,87]}]},{"id":"CodexHome\u003eUsageError","from":"CodexHome","to":"UsageError","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[82,87]}]},{"id":"CodexProvider\u003eAppConfig","from":"CodexProvider","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[11]}]},{"id":"CodexProvider\u003eCodexHome","from":"CodexProvider","to":"CodexHome","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[12]}]},{"id":"CodexProvider\u003ePollTarget","from":"CodexProvider","to":"PollTarget","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[11,13]}]},{"id":"CodexProvider\u003eUsageProvider","from":"CodexProvider","to":"UsageProvider","kind":"implement","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[8]}]},{"id":"CodexRolloutReader\u003eCadence","from":"CodexRolloutReader","to":"Cadence","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexRolloutReader.swift","lines":[59]}]},{"id":"CodexRolloutReader\u003eWindowObservation","from":"CodexRolloutReader","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Codex/CodexRolloutReader.swift","lines":[15,35,55,74]}]},{"id":"CredentialSource\u003eL10n","from":"CredentialSource","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[23,120,124,130]}]},{"id":"CredentialSource\u003eUsageError","from":"CredentialSource","to":"UsageError","kind":"use","places":[{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[120,124,130,134,157]}]},{"id":"CycleSummary\u003eAccountKey","from":"CycleSummary","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/Observation.swift","lines":[59]}]},{"id":"CycleSummary\u003eCadence","from":"CycleSummary","to":"Cadence","kind":"use","places":[{"file":"Sources/Quotaback/Core/Observation.swift","lines":[62]}]},{"id":"Estimator\u003eWindowEstimate","from":"Estimator","to":"WindowEstimate","kind":"use","places":[{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[50,53,58,66]}]},{"id":"Estimator\u003eWindowObservation","from":"Estimator","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[48,66]}]},{"id":"FetchedUsage\u003eWindowObservation","from":"FetchedUsage","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[45]}]},{"id":"HeatCellView\u003eAnalyticsModel","from":"HeatCellView","to":"AnalyticsModel","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[281]}]},{"id":"HeatCellView\u003eHeatLayout","from":"HeatCellView","to":"HeatLayout","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[301]}]},{"id":"HeatCellView\u003eStripes","from":"HeatCellView","to":"Stripes","kind":"use","places":[{"file":"Sources/Quotaback/AnalyticsView.swift","lines":[290]}]},{"id":"L10n\u003eLanguage","from":"L10n","to":"Language","kind":"use","places":[{"file":"Sources/Quotaback/Core/L10n.swift","lines":[28,31,34]}]},{"id":"LoginMenuActions\u003eAccountKey","from":"LoginMenuActions","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[77,80]}]},{"id":"LoginMenuActions\u003eBrowserLogin","from":"LoginMenuActions","to":"BrowserLogin","kind":"use","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[86,90,94]}]},{"id":"Main\u003eAppConfig","from":"Main","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[12,25,43]}]},{"id":"Main\u003eAppDelegate","from":"Main","to":"AppDelegate","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[18]}]},{"id":"Main\u003eL10n","from":"Main","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[12,14,26,32,36,37,39,45,48,51,54,67,72,76]}]},{"id":"Main\u003eObservationLog","from":"Main","to":"ObservationLog","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[13,31]}]},{"id":"Main\u003eProviders","from":"Main","to":"Providers","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[27]}]},{"id":"Main\u003eUsageEngine","from":"Main","to":"UsageEngine","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[31]}]},{"id":"Main\u003eWindowEstimate","from":"Main","to":"WindowEstimate","kind":"use","places":[{"file":"Sources/Quotaback/Main.swift","lines":[62]}]},{"id":"ObservationBatch\u003eAccountKey","from":"ObservationBatch","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/Observation.swift","lines":[49]}]},{"id":"ObservationBatch\u003eWindowObservation","from":"ObservationBatch","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Core/Observation.swift","lines":[53]}]},{"id":"ObservationLog\u003eAccountKey","from":"ObservationLog","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[8,63,95,104,136,205,206]}]},{"id":"ObservationLog\u003eAppConfig","from":"ObservationLog","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[21,27]}]},{"id":"ObservationLog\u003eClaudeProvider","from":"ObservationLog","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[63,69]}]},{"id":"ObservationLog\u003eCycleSummary","from":"ObservationLog","to":"CycleSummary","kind":"use","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[10,203,214,229,265,274]}]},{"id":"ObservationLog\u003eObservationBatch","from":"ObservationLog","to":"ObservationBatch","kind":"use","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[8,9,30,38,64,78,119,161,178,203,249]}]},{"id":"ObservationLog\u003eWindowObservation","from":"ObservationLog","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[67,136,204]}]},{"id":"PollSchedule\u003eObservationBatch","from":"PollSchedule","to":"ObservationBatch","kind":"use","places":[{"file":"Sources/Quotaback/Core/PollSchedule.swift","lines":[20]}]},{"id":"PollTarget\u003eFetchedUsage","from":"PollTarget","to":"FetchedUsage","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[27]}]},{"id":"PollTarget\u003eRawResponseStore","from":"PollTarget","to":"RawResponseStore","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[29]}]},{"id":"ProviderIcon\u003eClaudeProvider","from":"ProviderIcon","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/ProviderIcon.swift","lines":[8]}]},{"id":"ProviderIcon\u003eCodexProvider","from":"ProviderIcon","to":"CodexProvider","kind":"use","places":[{"file":"Sources/Quotaback/ProviderIcon.swift","lines":[9]}]},{"id":"Providers\u003eAppConfig","from":"Providers","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[12]}]},{"id":"Providers\u003eClaudeProvider","from":"Providers","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[10]}]},{"id":"Providers\u003eCodexProvider","from":"Providers","to":"CodexProvider","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[10]}]},{"id":"Providers\u003ePollTarget","from":"Providers","to":"PollTarget","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[12]}]},{"id":"Providers\u003eUsageProvider","from":"Providers","to":"UsageProvider","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[10]}]},{"id":"RawResponseFiles\u003eAppConfig","from":"RawResponseFiles","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[73]}]},{"id":"RawResponseFiles\u003eRawResponseStore","from":"RawResponseFiles","to":"RawResponseStore","kind":"implement","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[72]}]},{"id":"UsageClient\u003eClaudeProvider","from":"UsageClient","to":"ClaudeProvider","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[65,79]}]},{"id":"UsageClient\u003eL10n","from":"UsageClient","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[33,36,76]}]},{"id":"UsageClient\u003eUsageError","from":"UsageClient","to":"UsageError","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[22,25,33,36]}]},{"id":"UsageClient\u003eUsageRequestGate","from":"UsageClient","to":"UsageRequestGate","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[11,21]}]},{"id":"UsageClient\u003eWindowObservation","from":"UsageClient","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[31,43,60,69,77]}]},{"id":"UsageEngine\u003eAccountConfig","from":"UsageEngine","to":"AccountConfig","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[261]}]},{"id":"UsageEngine\u003eAccountKey","from":"UsageEngine","to":"AccountKey","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[7,9,11,13,15,18,21,24,83,179,187,188,226,252,256,263,266,268,278]}]},{"id":"UsageEngine\u003eAccountView","from":"UsageEngine","to":"AccountView","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[238,261,295]}]},{"id":"UsageEngine\u003eActivityLog","from":"UsageEngine","to":"ActivityLog","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[71,216]}]},{"id":"UsageEngine\u003eAnalyticsInput","from":"UsageEngine","to":"AnalyticsInput","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[238,239,244]}]},{"id":"UsageEngine\u003eEstimator","from":"UsageEngine","to":"Estimator","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[189,292]}]},{"id":"UsageEngine\u003eL10n","from":"UsageEngine","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[89,102,113,124,154,160]}]},{"id":"UsageEngine\u003eObservationBatch","from":"UsageEngine","to":"ObservationBatch","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[40,138]}]},{"id":"UsageEngine\u003eObservationLog","from":"UsageEngine","to":"ObservationLog","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[5,35,196,198]}]},{"id":"UsageEngine\u003ePollSchedule","from":"UsageEngine","to":"PollSchedule","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[30,257]}]},{"id":"UsageEngine\u003ePollTarget","from":"UsageEngine","to":"PollTarget","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[58,66,79,179,205,255]}]},{"id":"UsageEngine\u003eUsageError","from":"UsageEngine","to":"UsageError","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[148,155,161]}]},{"id":"UsageEngine\u003eWindowObservation","from":"UsageEngine","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[187,188]}]},{"id":"UsageError\u003eL10n","from":"UsageError","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/Core/UsageError.swift","lines":[18,19,21,23,24]}]},{"id":"UsagePanel\u003eAccountSection","from":"UsagePanel","to":"AccountSection","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[190]}]},{"id":"UsagePanel\u003eAccountView","from":"UsagePanel","to":"AccountView","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[168]}]},{"id":"UsagePanel\u003eAppConfig","from":"UsagePanel","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[219]}]},{"id":"UsagePanel\u003eL10n","from":"UsagePanel","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[210,216,218]}]},{"id":"UsagePanel\u003eListHeightKey","from":"UsagePanel","to":"ListHeightKey","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[195,199]}]},{"id":"UsagePanel\u003eUsageStore","from":"UsagePanel","to":"UsageStore","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[163]}]},{"id":"UsageProvider\u003eAppConfig","from":"UsageProvider","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[6]}]},{"id":"UsageProvider\u003ePollTarget","from":"UsageProvider","to":"PollTarget","kind":"use","places":[{"file":"Sources/Quotaback/Core/Provider.swift","lines":[6]}]},{"id":"UsageRequestGate\u003eActivityLog","from":"UsageRequestGate","to":"ActivityLog","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[69]}]},{"id":"UsageRequestGate\u003eAppConfig","from":"UsageRequestGate","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[5]}]},{"id":"UsageRequestGate\u003eUsageError","from":"UsageRequestGate","to":"UsageError","kind":"use","places":[{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[24,27]}]},{"id":"UsageStore\u003eAccountView","from":"UsageStore","to":"AccountView","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[8]}]},{"id":"UsageStore\u003eAnalyticsInput","from":"UsageStore","to":"AnalyticsInput","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[10,13]}]},{"id":"UsageStore\u003eAppConfig","from":"UsageStore","to":"AppConfig","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[7,42,44,81,82,95,99,118,119]}]},{"id":"UsageStore\u003eL10n","from":"UsageStore","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[43,106,110]}]},{"id":"UsageStore\u003eObservationLog","from":"UsageStore","to":"ObservationLog","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[20]}]},{"id":"UsageStore\u003ePollSchedule","from":"UsageStore","to":"PollSchedule","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[56,137]}]},{"id":"UsageStore\u003ePollTarget","from":"UsageStore","to":"PollTarget","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[21,28,131,133,151,171]}]},{"id":"UsageStore\u003eProviders","from":"UsageStore","to":"Providers","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[50,127,146]}]},{"id":"UsageStore\u003eUsageEngine","from":"UsageStore","to":"UsageEngine","kind":"use","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[20,39]}]},{"id":"WindowEstimate\u003eWindowObservation","from":"WindowEstimate","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/Core/Estimator.swift","lines":[29]}]},{"id":"WindowObservation\u003eCadence","from":"WindowObservation","to":"Cadence","kind":"use","places":[{"file":"Sources/Quotaback/Core/Observation.swift","lines":[42]}]},{"id":"WindowRow\u003eL10n","from":"WindowRow","to":"L10n","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[439,442,465,477,478,481,498]}]},{"id":"WindowRow\u003eUsageBar","from":"WindowRow","to":"UsageBar","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[433]}]},{"id":"WindowRow\u003eWindowEstimate","from":"WindowRow","to":"WindowEstimate","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[420]}]},{"id":"WindowRow\u003eWindowObservation","from":"WindowRow","to":"WindowObservation","kind":"use","places":[{"file":"Sources/Quotaback/App.swift","lines":[422]}]}],"boundaries":[{"id":"A","name":"A：画面とエンジン","shape":"窓口のクラス UsageStore","via":["UsageStore"],"inside":{"types":["UsageEngine","ObservationLog"]},"same_side":{"dirs":["Sources/Quotaback/Core/"]},"allowed":["UsageStore","Main"],"hides":"観測、記録、切り替え検知、取得の間隔","shows":"AccountView、AnalyticsInput"},{"id":"B","name":"B：プロバイダ","shape":"protocol UsageProvider、RawResponseStore と、クロージャの束 PollTarget","via":["UsageProvider","RawResponseStore","PollTarget"],"inside":{"dirs":["Sources/Quotaback/Claude/","Sources/Quotaback/Codex/"]},"same_side":{"dirs":["Sources/Quotaback/Claude/","Sources/Quotaback/Codex/"]},"allowed":["Providers"],"hides":"取得の方法、認証情報の場所、持ち主の読み方、取得の最小間隔と 429 の休止","shows":"targets(config:)、owner、ownerStamp、fetch、confirm、discard"}]},"data":{"stores":[{"id":"config","name":"config.json","kind":"file","type":"AppConfig","window":["AppConfig"],"fields":[{"name":"language","type":"String?"},{"name":"accounts","type":"[AccountConfig]"},{"name":"sources","type":"[CredentialSource]?"}]},{"id":"account","name":"config.json › accounts[]","kind":"file の中の配列","type":"AccountConfig","window":["AppConfig"],"fields":[{"name":"email","type":"String","key":true},{"name":"provider","type":"String（省略時 claude）","key":true},{"name":"emoji","type":"String?"},{"name":"label","type":"String?"}]},{"id":"source","name":"config.json › sources[]","kind":"file の中の配列","type":"CredentialSource","window":["AppConfig"],"fields":[{"name":"id","type":"計算で決まる（keychain:… / file:…）","key":true},{"name":"keychainService","type":"String?"},{"name":"credentialsPath","type":"String?"},{"name":"profilePath","type":"String?"},{"name":"email","type":"String?"}]},{"id":"latest","name":"latest.json","kind":"file","type":"[ObservationBatch]","window":["ObservationLog"],"fields":[{"name":"account","type":"AccountKey（provider:account）","key":true},{"name":"observedAt","type":"Date"},{"name":"source","type":"String"},{"name":"windows","type":"[WindowObservation]"}]},{"id":"history","name":"observations.jsonl","kind":"file","type":"ObservationBatch（1 行に 1 つ）","window":["ObservationLog"],"fields":[{"name":"account","type":"AccountKey","key":true},{"name":"observedAt","type":"Date","key":true},{"name":"source","type":"String"},{"name":"windows","type":"[WindowObservation]"}]},{"id":"window","name":"windows[]","kind":"file の中の配列","type":"WindowObservation","window":["ObservationLog"],"fields":[{"name":"key","type":"String（枠の種類）","key":true},{"name":"title","type":"String"},{"name":"percent","type":"Double"},{"name":"resetsAt","type":"Date?"},{"name":"isLimit","type":"Bool"},{"name":"detail","type":"String?"},{"name":"cadence","type":"Cadence"}]},{"id":"cycle","name":"cycles.jsonl","kind":"file","type":"CycleSummary（1 行に 1 つ）","window":["ObservationLog"],"fields":[{"name":"account","type":"AccountKey","key":true},{"name":"key","type":"String（枠の種類）","key":true},{"name":"resetsAt","type":"Date","key":true},{"name":"title","type":"String"},{"name":"cadence","type":"Cadence"},{"name":"firstObservedAt","type":"Date"},{"name":"lastObservedAt","type":"Date"},{"name":"finalPercent","type":"Double"},{"name":"peakPercent","type":"Double"},{"name":"observations","type":"Int"}]},{"id":"throttle","name":"usage-throttle.json","kind":"file","type":"State","window":["UsageRequestGate"],"fields":[{"name":"nextByAccount","type":"[String: Date]","key":true},{"name":"blockedUntil","type":"Date"},{"name":"consecutiveLimits","type":"Int"}]},{"id":"activity","name":"activity.log","kind":"file","type":"文字の行","window":["ActivityLog"],"fields":[]},{"id":"raw","name":"last-response-*.json","kind":"file","type":"API の生のレスポンス","window":["RawResponseFiles"],"fields":[]},{"id":"legacy","name":"state.json","kind":"file","type":"旧形式","window":["ObservationLog"],"fields":[]}],"relations":[{"id":"r1","from":{"store":"config","field":"accounts"},"to":{"store":"account","field":"email"},"kind":"contain","from_card":"one","to_card":"many"},{"id":"r2","from":{"store":"config","field":"sources"},"to":{"store":"source","field":"id"},"kind":"contain","from_card":"one","to_card":"many"},{"id":"r3","from":{"store":"account","field":"email"},"to":{"store":"latest","field":"account"},"kind":"ref","from_card":"one","to_card":"one","label":"email と provider。0 か 1"},{"id":"r4","from":{"store":"account","field":"email"},"to":{"store":"history","field":"account"},"kind":"ref","from_card":"one","to_card":"many","label":"email と provider"},{"id":"r5","from":{"store":"latest","field":"windows"},"to":{"store":"window","field":"key"},"kind":"contain","from_card":"one","to_card":"many"},{"id":"r6","from":{"store":"history","field":"windows"},"to":{"store":"window","field":"key"},"kind":"contain","from_card":"one","to_card":"many"},{"id":"r7","from":{"store":"history","field":"account"},"to":{"store":"cycle","field":"account"},"kind":"ref","from_card":"many","to_card":"one","label":"周期ごとに要約"},{"id":"r8","from":{"store":"account","field":"email"},"to":{"store":"throttle","field":"nextByAccount"},"kind":"ref","from_card":"one","to_card":"one","label":"メール"},{"id":"r9","from":{"store":"source","field":"id"},"to":{"store":"throttle","field":"nextByAccount"},"kind":"ref","from_card":"one","to_card":"one","label":"メールが無いとき"}],"access":[{"id":"a1","type":"AppConfig","store":"config","mode":"write","places":[{"file":"Sources/Quotaback/Models.swift","lines":[83,125]}]},{"id":"a2","type":"AppConfig","store":"config","mode":"read","places":[{"file":"Sources/Quotaback/Models.swift","lines":[91]}]},{"id":"a3","type":"ObservationLog","store":"latest","mode":"write","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[245]}]},{"id":"a4","type":"ObservationLog","store":"latest","mode":"read","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[29]}]},{"id":"a5","type":"ObservationLog","store":"history","mode":"write","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[253,258,309]}]},{"id":"a6","type":"ObservationLog","store":"history","mode":"read","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[36]}]},{"id":"a7","type":"ObservationLog","store":"cycle","mode":"write","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[275,280]}]},{"id":"a8","type":"ObservationLog","store":"cycle","mode":"read","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[264]}]},{"id":"a9","type":"ObservationLog","store":"legacy","mode":"read","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[60]}]},{"id":"a10","type":"ActivityLog","store":"activity","mode":"write","places":[{"file":"Sources/Quotaback/Core/ActivityLog.swift","lines":[20,22,27]}]},{"id":"a11","type":"ActivityLog","store":"activity","mode":"read","places":[{"file":"Sources/Quotaback/Core/ActivityLog.swift","lines":[16]}]},{"id":"a12","type":"UsageRequestGate","store":"throttle","mode":"write","places":[{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[67]}]},{"id":"a13","type":"UsageRequestGate","store":"throttle","mode":"read","places":[{"file":"Sources/Quotaback/Claude/UsageRequestGate.swift","lines":[19]}]},{"id":"a14","type":"RawResponseFiles","store":"raw","mode":"write","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[80,84,88]}]}]},"ext":{"things":[{"id":"in-args","dir":"in","name":"コマンドの引数","note":"--once、--rebuild-cycles"},{"id":"in-click","dir":"in","name":"メニューバーのクリック","note":"左クリック、右クリックのメニュー"},{"id":"in-outside","dir":"in","name":"ほかのアプリへのクリック","note":"パネルを閉じるために拾う"},{"id":"in-timer","dir":"in","name":"タイマー"},{"id":"in-fs","dir":"in","name":"保存先ディレクトリの変更通知","note":"config.json の変更を知る"},{"id":"out-open","dir":"out","name":"ファイルを既定のアプリで開く","note":"config.json を開く"},{"id":"out-loginitem","dir":"out","name":"ログイン時の起動の登録","note":"SMAppService"},{"id":"out-pasteboard","dir":"out","name":"クリップボード"},{"id":"out-cli","dir":"out","name":"CLI の起動","note":"claude、codex を子プロセスで動かす"},{"id":"out-path","dir":"out","name":"環境変数 PATH"},{"id":"out-home","dir":"out","name":"ホームディレクトリの場所"},{"id":"out-claudedir","dir":"out","name":"環境変数 CLAUDE_CONFIG_DIR"},{"id":"out-keychain","dir":"out","name":"Keychain","note":"/usr/bin/security を起動して読む"},{"id":"out-api","dir":"out","name":"利用上限の API"},{"id":"out-codexhome","dir":"out","name":"環境変数 CODEX_HOME"},{"id":"out-codexauth","dir":"out","name":"~/.codex/auth.json","note":"Codex CLI のファイル。読むだけ"},{"id":"out-rollout","dir":"out","name":"sessions/…/rollout-*.jsonl","note":"Codex CLI のファイル。読むだけ"}],"touches":[{"id":"t1","type":"Main","thing":"in-args","verb":"受ける","places":[{"file":"Sources/Quotaback/Main.swift","lines":[8,11]}]},{"id":"t2","type":"AppDelegate","thing":"in-click","verb":"受ける","places":[{"file":"Sources/Quotaback/App.swift","lines":[46,87]}]},{"id":"t3","type":"AppDelegate","thing":"in-outside","verb":"受ける","places":[{"file":"Sources/Quotaback/App.swift","lines":[149]}]},{"id":"t4","type":"UsageStore","thing":"in-timer","verb":"受ける","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[56,59,62]}]},{"id":"t5","type":"UsageStore","thing":"in-fs","verb":"受ける","places":[{"file":"Sources/Quotaback/UsageStore.swift","lines":[84]}]},{"id":"t6","type":"UsagePanel","thing":"out-open","verb":"開く","places":[{"file":"Sources/Quotaback/App.swift","lines":[219]}]},{"id":"t7","type":"LoginItem","thing":"out-loginitem","verb":"登録する","places":[{"file":"Sources/Quotaback/App.swift","lines":[237,240,241]}]},{"id":"t8","type":"LoginMenuActions","thing":"out-pasteboard","verb":"書く","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[98,99]}]},{"id":"t9","type":"BrowserLogin","thing":"out-cli","verb":"起動する","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[65]}]},{"id":"t10","type":"AccountLogin","thing":"out-path","verb":"読む","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[69]}]},{"id":"t11","type":"BrowserLogin","thing":"out-path","verb":"読む","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[76,80]}]},{"id":"t12","type":"AccountLogin","thing":"out-home","verb":"読む","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[63]}]},{"id":"t13","type":"BrowserLogin","thing":"out-home","verb":"読む","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[70,75]}]},{"id":"t14","type":"AppConfig","thing":"out-home","verb":"読む","places":[{"file":"Sources/Quotaback/Models.swift","lines":[67]}]},{"id":"t15","type":"CredentialSource","thing":"out-home","verb":"読む","places":[{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[74]}]},{"id":"t16","type":"CodexHome","thing":"out-home","verb":"読む","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[36]}]},{"id":"t17","type":"CredentialSource","thing":"out-claudedir","verb":"読む","places":[{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[78]}]},{"id":"t18","type":"CredentialSource","thing":"out-keychain","verb":"読む","places":[{"file":"Sources/Quotaback/Claude/Credentials.swift","lines":[148]}]},{"id":"t19","type":"UsageClient","thing":"out-api","verb":"呼ぶ","places":[{"file":"Sources/Quotaback/Claude/UsageClient.swift","lines":[18]}]},{"id":"t20","type":"CodexHome","thing":"out-codexhome","verb":"読む","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[38]}]},{"id":"t21","type":"CodexHome","thing":"out-codexauth","verb":"読む","places":[{"file":"Sources/Quotaback/Codex/CodexProvider.swift","lines":[32,44]}]},{"id":"t22","type":"CodexRolloutReader","thing":"out-rollout","verb":"読む","places":[{"file":"Sources/Quotaback/Codex/CodexRolloutReader.swift","lines":[111]}]}]}},"layout":{"version":1,"types":{"groups":[{"name":"画面と入口","members":["AnalyticsView","AppDelegate","Main","UsageStore"]},{"name":"ログインと見た目","members":["ProviderIcon","AccountLogin","BrowserLogin"]},{"name":"Core と設定","members":["UsageEngine","AccountView","AppConfig","AccountConfig","ObservationLog","Estimator","AnalyticsModel","ActivityLog","Providers","PollSchedule"]},{"name":"境界 B：プロバイダ","members":["PollTarget","UsageProvider","RawResponseStore"]},{"name":"Claude/","members":["ClaudeProvider","RawResponseFiles","CredentialSource","UsageClient","UsageRequestGate"]},{"name":"Codex/","members":["CodexProvider","CodexHome","CodexRolloutReader"]}],"boxes":{"AnalyticsView":[540,40],"AppDelegate":[780,40],"Main":[60,130],"UsageStore":[300,130],"ProviderIcon":[1060,40],"AccountLogin":[1060,130],"BrowserLogin":[1060,220],"UsageEngine":[60,330],"AccountView":[300,330],"AppConfig":[540,330],"AccountConfig":[780,330],"ObservationLog":[60,420],"Estimator":[300,420],"AnalyticsModel":[780,420],"ActivityLog":[1060,420],"Providers":[1060,330],"PollTarget":[60,560],"UsageProvider":[420,560],"RawResponseStore":[780,560],"ClaudeProvider":[300,690],"RawResponseFiles":[540,690],"CredentialSource":[60,780],"UsageClient":[300,780],"UsageRequestGate":[540,780],"CodexProvider":[820,690],"CodexHome":[820,780],"CodexRolloutReader":[1060,780],"PollSchedule":[540,420]}},"data":{"boxes":{"config":[30,30],"account":[30,200],"source":[30,400],"latest":[470,30],"history":[470,230],"throttle":[470,450],"window":[910,90],"cycle":[910,370],"activity":[30,600],"raw":[470,600],"legacy":[910,640]}},"ext":{"boxes":{"Main":[420,40],"AppDelegate":[420,110],"UsagePanel":[420,180],"LoginItem":[420,250],"LoginMenuActions":[420,320],"UsageStore":[420,390],"AccountLogin":[420,460],"BrowserLogin":[420,530],"AppConfig":[420,600],"CredentialSource":[420,670],"UsageClient":[420,740],"CodexHome":[420,810],"CodexRolloutReader":[420,880],"in-args":[40,40],"in-click":[40,110],"in-outside":[40,180],"in-timer":[40,250],"in-fs":[40,320],"out-open":[820,40],"out-loginitem":[820,106],"out-pasteboard":[820,172],"out-cli":[820,238],"out-path":[820,304],"out-home":[820,370],"out-claudedir":[820,436],"out-keychain":[820,502],"out-api":[820,568],"out-codexhome":[820,634],"out-codexauth":[820,700],"out-rollout":[820,766]}}},"notice":{"version":1,"notices":[{"id":1,"tab":"types","targets":["AccountLogin","BrowserLogin","ProviderIcon","AccountView"],"fact":"ログインのさせ方、表示名、ロゴは UsageProvider に入っていない。使う側が key.provider の値で分岐している","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[42,54]},{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[57]},{"file":"Sources/Quotaback/ProviderIcon.swift","lines":[8,9]}]},{"id":2,"tab":"types","targets":["AccountLogin"],"fact":"clientName と executable は、Claude でなければ Codex として扱う","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[50,62]}]},{"id":3,"tab":"data","targets":["config","latest","history","cycle"],"fact":"アプリと --once は別のプロセスで、それぞれ読み込んだ内容を持ち、同じファイルに書く。config.json は人もエディタで直す","unverified":"2 つのプロセスが同時に書いたときに、片方の内容が消えるかどうか"},{"id":4,"tab":"data","targets":["throttle","r8","r9"],"fact":"nextByAccount のキーは持ち主のメール。メールが取れないときは認証情報の置き場所の id。ほかのファイルのキーは AccountKey（provider:account）","places":[{"file":"Sources/Quotaback/Claude/ClaudeProvider.swift","lines":[18]}]},{"id":5,"tab":"data","targets":["config"],"fact":"UsageStore は config.json の変更を知るために、保存先のディレクトリ全体を見張っている","unverified":"latest.json などへの書き込みでも通知が来たときの動き"}]},"derived":{"types":{"bypass":[{"boundary":"B","ref":"AccountConfig\u003eClaudeProvider","from":"AccountConfig","to":"ClaudeProvider","places":[{"file":"Sources/Quotaback/Models.swift","lines":[16,44]}],"count":2},{"boundary":"B","ref":"AccountLogin\u003eClaudeProvider","from":"AccountLogin","to":"ClaudeProvider","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[43,50,55,62]}],"count":4},{"boundary":"B","ref":"AccountLogin\u003eCodexProvider","from":"AccountLogin","to":"CodexProvider","places":[{"file":"Sources/Quotaback/AccountLogin.swift","lines":[44,56]}],"count":2},{"boundary":"B","ref":"AccountView\u003eClaudeProvider","from":"AccountView","to":"ClaudeProvider","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[328]}],"count":1},{"boundary":"B","ref":"AccountView\u003eCodexProvider","from":"AccountView","to":"CodexProvider","places":[{"file":"Sources/Quotaback/Core/UsageEngine.swift","lines":[329]}],"count":1},{"boundary":"B","ref":"AppConfig\u003eCredentialSource","from":"AppConfig","to":"CredentialSource","places":[{"file":"Sources/Quotaback/Models.swift","lines":[65]}],"count":1},{"boundary":"B","ref":"BrowserLogin\u003eClaudeProvider","from":"BrowserLogin","to":"ClaudeProvider","places":[{"file":"Sources/Quotaback/BrowserLogin.swift","lines":[57]}],"count":1},{"boundary":"B","ref":"ObservationLog\u003eClaudeProvider","from":"ObservationLog","to":"ClaudeProvider","places":[{"file":"Sources/Quotaback/Core/ObservationLog.swift","lines":[63,69]}],"count":2},{"boundary":"B","ref":"ProviderIcon\u003eClaudeProvider","from":"ProviderIcon","to":"ClaudeProvider","places":[{"file":"Sources/Quotaback/ProviderIcon.swift","lines":[8]}],"count":1},{"boundary":"B","ref":"ProviderIcon\u003eCodexProvider","from":"ProviderIcon","to":"CodexProvider","places":[{"file":"Sources/Quotaback/ProviderIcon.swift","lines":[9]}],"count":1}],"count":16,"by_from":{"AccountConfig":2,"AccountLogin":6,"AccountView":2,"AppConfig":1,"BrowserLogin":1,"ObservationLog":2,"ProviderIcon":2},"by_boundary":{"B":16}},"data":{"outside":[],"count":0,"by_store":{}},"ext":{"scattered":[{"thing":"out-path","types":["AccountLogin","BrowserLogin"]},{"thing":"out-home","types":["AccountLogin","BrowserLogin","AppConfig","CredentialSource","CodexHome"]}],"count":2,"touchers":{"in-args":["Main"],"in-click":["AppDelegate"],"in-outside":["AppDelegate"],"in-timer":["UsageStore"],"in-fs":["UsageStore"],"out-open":["UsagePanel"],"out-loginitem":["LoginItem"],"out-pasteboard":["LoginMenuActions"],"out-cli":["BrowserLogin"],"out-path":["AccountLogin","BrowserLogin"],"out-home":["AccountLogin","BrowserLogin","AppConfig","CredentialSource","CodexHome"],"out-claudedir":["CredentialSource"],"out-keychain":["CredentialSource"],"out-api":["UsageClient"],"out-codexhome":["CodexHome"],"out-codexauth":["CodexHome"],"out-rollout":["CodexRolloutReader"]}}}}</script>
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const { atlas, layout, notice, derived } = JSON.parse(document.getElementById('payload').textContent);
+const NOTICES = notice ? notice.notices : [];
+const svgEl = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const $ = id => document.getElementById(id);
+const placesText = places => places.map(p => `${p.file}:${p.lines.join(',')}`).join('、');
+const noticeIndex = new Map();  // 「タブ 対象の id」→ 気づきの一覧
+NOTICES.forEach(n => n.targets.forEach(id => { const key = n.tab + ' ' + id; noticeIndex.set(key, [...(noticeIndex.get(key) || []), n]); }));
+const noticesFor = (tab, id) => noticeIndex.get(tab + ' ' + id) || [];
+const index = items => Object.fromEntries(items.map(x => [x.id, x]));
+const typeSub = t => `${t.kind} · ${t.place.file.split('/').pop()}`;
+
+function table(target, head, rows, empty) {
+  if (!rows.length) { target.append(el('p', 'none', empty)); return; }
+  const wrap = el('div', 'tw'), t = el('table'); wrap.append(t); target.append(wrap);
+  const tr = el('tr'); head.forEach(x => tr.append(el('th', null, x))); t.append(tr);
+  rows.forEach(r => { const row = el('tr'); r.forEach(x => { const td = el('td');
+    if (x && typeof x === 'object') td.append(el('code', null, x.code)); else td.textContent = x; row.append(td); }); t.append(row); });
+}
+function noticeTable(tab) {
+  const target = $('ntc-' + tab), items = NOTICES.filter(n => n.tab === tab);
+  const empty = notice ? 'このタブの気づきはありません。' : 'notice.json 無しで生成しました。気づきは表示していません。';
+  table(target, ['#', '事実', '場所', '確かめていないこと'],
+    items.map(n => [String(n.id), n.fact, n.places ? { code: placesText(n.places) } : '', n.unverified || 'なし']), empty);
+}
+
+// ---- 図 -------------------------------------------------------------------
+function canvas(tab, model) {
+  const svg = $('cv-' + tab), side = $('side-' + tab), P = tab + '-';
+  const defs = svgEl('defs', {});
+  const arrow = (id, color, hollow) => { const m = svgEl('marker', { id: P + id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+    m.append(svgEl('path', hollow ? { d: 'M0,0 L10,5 L0,10 z', fill: 'var(--band)', stroke: color, 'stroke-width': 1.4 } : { d: 'M0,0 L10,5 L0,10 z', fill: color })); return m; };
+  const foot = (id, color, many) => { const m = svgEl('marker', { id: P + id, viewBox: '0 0 12 12', refX: 11, refY: 6, markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse' });
+    m.append(svgEl('path', { d: many ? 'M1,6 L11,1 M1,6 L11,11 M1,6 L11,6' : 'M6,1 L6,11', stroke: color, 'stroke-width': 1.5, fill: 'none' })); return m; };
+  defs.append(arrow('use', 'var(--edge)'), arrow('byp', 'var(--ng)'), arrow('impl', 'var(--if)', true), arrow('ntc', 'var(--warn)'),
+    foot('one', 'var(--edge)'), foot('many', 'var(--edge)', true), foot('one-ntc', 'var(--warn)'), foot('many-ntc', 'var(--warn)', true));
+  const view = svgEl('g', {}), gGroups = svgEl('g', {}), gEdges = svgEl('g', {}), gNodes = svgEl('g', {}), gLabels = svgEl('g', {});
+  view.append(gGroups, gEdges, gNodes, gLabels); svg.append(defs, view);
+  const byId = index(model.nodes);
+  const cam = { x: 0, y: 0, k: 1 };
+  let sel = null;
+
+  const touches = e => sel && (e.from === sel.id || e.to === sel.id);
+  function path(e) {
+    const A = byId[e.from], B = byId[e.to];
+    if (e.fromField) {  // 項目から項目へ
+      const anchor = (n, field, other) => { const i = Math.max(0, n.fields.findIndex(f => f.name === field)), right = other.x + other.w / 2 > n.x + n.w / 2;
+        return { x: right ? n.x + n.w : n.x, y: n.y + n.head + i * n.row + n.row / 2, dir: right ? 1 : -1 }; };
+      const p = anchor(A, e.fromField, B), q = anchor(B, e.toField, A), c = Math.max(50, Math.abs(q.x - p.x) / 2);
+      return { d: `M${p.x},${p.y} C${p.x + p.dir * c},${p.y} ${q.x + q.dir * c},${q.y} ${q.x},${q.y}`, lx: (p.x + p.dir * c + q.x + q.dir * c) / 2, ly: (p.y + q.y) / 2 - 5 };
+    }
+    const ca = { x: A.x + A.w / 2, y: A.y + A.h / 2 }, cb = { x: B.x + B.w / 2, y: B.y + B.h / 2 };
+    const clip = (n, c, o) => { const dx = o.x - c.x, dy = o.y - c.y; if (!dx && !dy) return c;
+      const t = Math.min(dx ? n.w / 2 / Math.abs(dx) : Infinity, dy ? n.h / 2 / Math.abs(dy) : Infinity); return { x: c.x + dx * t, y: c.y + dy * t }; };
+    const p = clip(A, ca, cb), q = clip(B, cb, ca);
+    return { d: `M${p.x},${p.y} L${q.x},${q.y}`, lx: (p.x + q.x) / 2, ly: (p.y + q.y) / 2 - 4 };
+  }
+  // stellar:debt(perf) 箱を動かす間、線とまとまりをすべて作り直している。線が数百本を超えると重くなりうる。upgrade: 動かした箱につながる線だけを書き換える
+  function drawEdges() {
+    gEdges.replaceChildren(); gLabels.replaceChildren();
+    model.edges.forEach(e => {
+      const g = path(e), noticed = noticesFor(tab, e.id).length > 0, dim = sel && !touches(e);
+      const attrs = { d: g.d, class: `ed ${e.kind}${noticed ? ' ntc' : ''}${dim ? ' dim' : ''}` };
+      if (e.fromCard) { const suffix = noticed ? '-ntc' : ''; attrs['marker-start'] = `url(#${P}${e.fromCard}${suffix})`; attrs['marker-end'] = `url(#${P}${e.toCard}${suffix})`; }
+      else attrs['marker-end'] = `url(#${P}${noticed ? 'ntc' : e.kind})`;
+      gEdges.append(svgEl('path', attrs));
+      if (e.label && !dim) gLabels.append(svgEl('text', { x: g.lx, y: g.ly, class: `el ${e.kind}${noticed ? ' ntc' : ''}`, 'text-anchor': 'middle' }, e.label));
+    });
+  }
+  function drawGroups() {
+    gGroups.replaceChildren();
+    model.groups.forEach(group => {
+      const members = group.members.map(id => byId[id]).filter(Boolean); if (!members.length) return;
+      const x0 = Math.min(...members.map(n => n.x)) - 18, y0 = Math.min(...members.map(n => n.y)) - 34;
+      const x1 = Math.max(...members.map(n => n.x + n.w)) + 18, y1 = Math.max(...members.map(n => n.y + n.h)) + 18;
+      const g = svgEl('g', { class: 'grp' });
+      g.append(svgEl('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 10 }), svgEl('text', { x: x0 + 12, y: y0 + 20 }, group.name));
+      gGroups.append(g);
+    });
+  }
+  function drawNodes() {
+    gNodes.replaceChildren();
+    const near = sel ? new Set(model.edges.filter(touches).flatMap(e => [e.from, e.to])) : null;
+    model.nodes.forEach(n => {
+      const dim = sel && sel !== n && !near.has(n.id);
+      const g = svgEl('g', { class: `nd ${n.cls}${sel === n ? ' sel' : ''}${dim ? ' dim' : ''}`, transform: `translate(${n.x},${n.y})`, 'data-id': n.id });
+      g.append(svgEl('rect', { class: 'box', width: n.w, height: n.h, rx: n.rx }));
+      if (n.fields) {
+        g.append(svgEl('rect', { class: 'head', x: 1, y: 1, width: n.w - 2, height: n.head - 1, rx: 5 }),
+          svgEl('text', { class: 'file', x: 10, y: 19 }, n.title), svgEl('text', { class: 'sb', x: 10, y: 36 }, n.sub));
+        n.fields.forEach((f, i) => { const y = n.head + i * n.row;
+          g.append(svgEl('line', { class: 'sep', x1: 0, x2: n.w, y1: y, y2: y }));
+          if (f.key) g.append(svgEl('text', { class: 'key', x: 10, y: y + 15 }, '鍵'));
+          g.append(svgEl('text', { class: 'fname', x: 30, y: y + 15 }, f.name), svgEl('text', { class: 'ftype', x: n.w - 8, y: y + 15, 'text-anchor': 'end' }, f.type)); });
+      } else {
+        g.append(svgEl('text', { class: 'nm', x: n.w / 2, y: 20, 'text-anchor': 'middle' }, n.title), svgEl('text', { class: 'sb', x: n.w / 2, y: 36, 'text-anchor': 'middle' }, n.sub));
+      }
+      const badge = (cls, x, text) => { const b = svgEl('g', { class: 'bdg' + cls }); b.append(svgEl('circle', { cx: x, cy: 0, r: 10 }), svgEl('text', { x, y: 4, 'text-anchor': 'middle' }, text)); g.append(b); };
+      if (n.badge) badge('', n.w, String(n.badge));
+      const ns = noticesFor(tab, n.id);
+      if (ns.length) badge(' w', 0, ns.map(x => x.id).join(','));
+      let drag = null;
+      g.addEventListener('pointerdown', ev => { ev.stopPropagation(); g.setPointerCapture(ev.pointerId); drag = { x: ev.clientX, y: ev.clientY, ox: n.x, oy: n.y, moved: false }; });
+      g.addEventListener('pointermove', ev => { if (!drag) return; const dx = (ev.clientX - drag.x) / cam.k, dy = (ev.clientY - drag.y) / cam.k;
+        if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (!drag.moved) return;
+        n.x = drag.ox + dx; n.y = drag.oy + dy; g.setAttribute('transform', `translate(${n.x},${n.y})`); drawEdges(); drawGroups(); });
+      g.addEventListener('pointerup', () => { const d = drag; drag = null; if (d && !d.moved) { sel = sel === n ? null : n; redraw(); } });
+      gNodes.append(g);
+    });
+  }
+  function noticeCard(n, full) {
+    const d = el('div', 'nt', `${n.id}. ${n.fact}`);
+    if (full && n.places) d.append(el('small', null, placesText(n.places)));
+    if (full && n.unverified) d.append(el('small', null, '確かめていないこと: ' + n.unverified));
+    return d;
+  }
+  function drawSide() {
+    side.replaceChildren();
+    const items = sel ? noticesFor(tab, sel.id) : NOTICES.filter(n => n.tab === tab);
+    if (sel) {
+      side.append(el('h3', null, sel.title), el('p', 'hint', sel.sub));
+      model.detail(sel).forEach(([name, values]) => { if (!values.length) return; side.append(el('h4', null, name)); values.forEach(v => side.append(el('p', null, v))); });
+    } else side.append(el('p', 'hint', '箱を押すと、ここに詳しい内容が出ます。もう一度押すと戻ります。'));
+    if (items.length) side.append(el('h4', null, '気づき'));
+    items.forEach(n => side.append(noticeCard(n, !!sel)));
+  }
+  function redraw() { drawGroups(); drawEdges(); drawNodes(); drawSide(); }
+  const apply = () => view.setAttribute('transform', `translate(${cam.x},${cam.y}) scale(${cam.k})`);
+  function fit() {
+    const r = svg.getBoundingClientRect(); if (!r.width || !model.nodes.length) return;
+    const x0 = Math.min(...model.nodes.map(n => n.x)) - 80, y0 = Math.min(...model.nodes.map(n => n.y)) - 50;
+    const w = Math.max(...model.nodes.map(n => n.x + n.w)) + 40 - x0, h = Math.max(...model.nodes.map(n => n.y + n.h)) + 30 - y0;
+    cam.k = Math.min(r.width / w, r.height / h, 1.2);
+    cam.x = (r.width - w * cam.k) / 2 - x0 * cam.k; cam.y = (r.height - h * cam.k) / 2 - y0 * cam.k; apply();
+  }
+  let pan = null;
+  svg.addEventListener('pointerdown', ev => { pan = { x: ev.clientX, y: ev.clientY, ox: cam.x, oy: cam.y, moved: false }; svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener('pointermove', ev => { if (!pan) return; if (Math.abs(ev.clientX - pan.x) + Math.abs(ev.clientY - pan.y) > 3) pan.moved = true;
+    cam.x = pan.ox + ev.clientX - pan.x; cam.y = pan.oy + ev.clientY - pan.y; apply(); });
+  svg.addEventListener('pointerup', () => { if (pan && !pan.moved && sel) { sel = null; redraw(); } pan = null; });
+  svg.addEventListener('wheel', ev => { ev.preventDefault(); const r = svg.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
+    const k = Math.min(2.5, Math.max(0.25, cam.k * (ev.deltaY < 0 ? 1.1 : 1 / 1.1)));
+    cam.x = px - (px - cam.x) * k / cam.k; cam.y = py - (py - cam.y) * k / cam.k; cam.k = k; apply(); }, { passive: false });
+  redraw(); fit();
+  return { fit };
+}
+const box = (id, position, extra) => Object.assign({ id, x: position[0], y: position[1], w: 200, h: 46, rx: 6, cls: '', badge: 0 }, extra);
+
+// ---- 型と境界 ---------------------------------------------------------------
+const T = atlas.types, TL = layout.types;
+const typeById = index(T.nodes);
+const typeName = id => typeById[id].name;
+const typeNames = ids => ids.map(typeName).join('、');
+const namedPlaces = x => `${typeName(x.type || x.from)}（${placesText(x.places)}）`;
+const bypassByRef = Object.fromEntries(derived.types.bypass.map(b => [b.ref, b]));
+const viaTypes = new Set(T.boundaries.flatMap(b => b.via));
+const typesModel = {
+  nodes: Object.keys(TL.boxes).map(id => { const n = typeById[id], out = derived.types.by_from[id] || 0;
+    return box(id, TL.boxes[id], { title: n.name, sub: typeSub(n), cls: (viaTypes.has(id) ? 'bnd' : '') + (out ? ' byp' : ''), badge: out }); }),
+  edges: T.refs.filter(r => r.from in TL.boxes && r.to in TL.boxes).map(r => { const b = bypassByRef[r.id];
+    return { id: r.id, from: r.from, to: r.to, kind: b ? 'byp' : r.kind === 'implement' ? 'impl' : 'use', label: b ? String(b.count) : '' }; }),
+  groups: TL.groups || [],
+  detail: n => { const t = typeById[n.id], normal = r => !bypassByRef[r.id]; return [
+    ['宣言', [placesText([t.place])]],
+    ['実装する', T.refs.filter(r => r.from === n.id && r.kind === 'implement').map(r => typeName(r.to))],
+    ['中に持つ型', T.nodes.filter(x => x.in === n.id).map(x => x.name)],
+    ['使う', T.refs.filter(r => r.from === n.id && r.kind === 'use' && normal(r)).map(r => typeName(r.to))],
+    ['使われる', T.refs.filter(r => r.to === n.id && normal(r)).map(r => typeName(r.from))],
+    ['境界を通らずに名指しする', derived.types.bypass.filter(b => b.from === n.id).map(b => `${typeName(b.to)}（${placesText(b.places)}）`)],
+    ['境界を通らずに名指しされる', derived.types.bypass.filter(b => b.to === n.id).map(namedPlaces)],
+  ]; },
+};
+const topTypes = T.nodes.filter(n => !n.in);
+$('meta-types').textContent = `型 ${topTypes.length}（図に出しているのは ${typesModel.nodes.length}）・ 参照 ${T.refs.length} ・ 境界 ${T.boundaries.length} ・ 境界を通らない参照 ${derived.types.count}`;
+table($('tbl-boundaries'), ['境界', '形', '隠しているもの', '見せているもの', '通ってよい型', '境界を通らない参照'],
+  T.boundaries.map(b => [b.name, b.shape, b.hides, b.shows, typeNames(b.allowed), String(derived.types.by_boundary[b.id] || 0)]), '境界の定義がありません。');
+table($('tbl-bypass'), ['境界', 'どこから', 'どこへ', '場所', '数'],
+  derived.types.bypass.map(b => [b.boundary, typeName(b.from), typeName(b.to), { code: placesText(b.places) }, String(b.count)]), '境界を通らない参照はありません。');
+table($('tbl-types-rest'), ['型', '種類', '宣言', '使う型の数', '使われる型の数'],
+  topTypes.filter(n => !(n.id in TL.boxes)).map(n => [n.name, n.kind, { code: placesText([n.place]) }, String(T.refs.filter(r => r.from === n.id).length), String(T.refs.filter(r => r.to === n.id).length)]), 'すべての型を図に出しています。');
+noticeTable('types');
+
+// ---- データ -----------------------------------------------------------------
+const D = atlas.data, DL = layout.data;
+const storeById = index(D.stores);
+const outsideOf = id => derived.data.outside.filter(o => o.store === id);
+const dataModel = {
+  nodes: Object.keys(DL.boxes).map(id => { const s = storeById[id], out = derived.data.by_store[id] || 0;
+    return box(id, DL.boxes[id], { title: s.name, sub: `${s.type || s.kind} ・ 窓口 ${typeNames(s.window) || 'なし'}`, w: 300, head: 46, row: 22,
+      h: 46 + s.fields.length * 22 + 4, fields: s.fields, cls: out ? 'byp' : '', badge: out }); }),
+  edges: D.relations.filter(r => r.from.store in DL.boxes && r.to.store in DL.boxes).map(r => ({ id: r.id, from: r.from.store, to: r.to.store,
+    fromField: r.from.field, toField: r.to.field, kind: r.kind, fromCard: r.from_card, toCard: r.to_card, label: r.label || '' })),
+  groups: [],
+  detail: n => { const s = storeById[n.id], mine = D.access.filter(a => a.store === n.id); return [
+    ['種類', [s.kind]],
+    ['窓口', s.window.map(typeName)],
+    ['書く場所', mine.filter(a => a.mode === 'write').map(namedPlaces)],
+    ['読む場所', mine.filter(a => a.mode === 'read').map(namedPlaces)],
+    ['窓口を通らない読み書き', outsideOf(n.id).map(namedPlaces)],
+    ['つながり', D.relations.filter(r => r.from.store === n.id || r.to.store === n.id).map(r =>
+      `${storeById[r.from.store].name} . ${r.from.field} → ${storeById[r.to.store].name} . ${r.to.field}` + (r.label ? `（${r.label}）` : ''))],
+  ]; },
+};
+const outsideIds = new Set(derived.data.outside.map(o => o.access));
+$('meta-data').textContent = `データ ${D.stores.length}（図に出しているのは ${dataModel.nodes.length}）・ つながり ${D.relations.length} ・ 読み書き ${D.access.length} ・ 窓口を通らない読み書き ${derived.data.count}`;
+table($('tbl-access'), ['データ', '型', '読む・書く', '場所', '窓口か'],
+  D.access.map(a => [storeById[a.store].name, typeName(a.type), a.mode === 'write' ? '書く' : '読む', { code: placesText(a.places) }, outsideIds.has(a.id) ? '窓口ではない' : '窓口']), '読み書きの記録がありません。');
+table($('tbl-data-rest'), ['データ', '種類', '窓口'],
+  D.stores.filter(s => !(s.id in DL.boxes)).map(s => [s.name, s.kind, typeNames(s.window)]), 'すべてのデータを図に出しています。');
+noticeTable('data');
+
+// ---- 外との接点 -------------------------------------------------------------
+const X = atlas.ext, XL = layout.ext;
+const thingById = index(X.things);
+const touchers = derived.ext.touchers;
+const scattered = Object.fromEntries(derived.ext.scattered.map(s => [s.thing, s.types]));
+const extModel = {
+  nodes: Object.keys(XL.boxes).map(id => { const thing = thingById[id];
+    if (!thing) { const t = typeById[id]; return box(id, XL.boxes[id], { title: t.name, sub: typeSub(t), w: 220 }); }
+    const n = (scattered[id] || []).length;
+    return box(id, XL.boxes[id], { title: thing.name, sub: thing.note || '', w: 300, rx: 20, cls: 'ext' + (n ? ' byp' : ''), badge: n }); }),
+  edges: X.touches.filter(t => t.type in XL.boxes && t.thing in XL.boxes).map(t => { const inbound = thingById[t.thing].dir === 'in';
+    return { id: t.id, from: inbound ? t.thing : t.type, to: inbound ? t.type : t.thing, kind: scattered[t.thing] ? 'byp' : 'use', label: '' }; }),
+  groups: [
+    { name: '入ってくる口', members: X.things.filter(t => t.dir === 'in').map(t => t.id) },
+    { name: '外に触る型', members: [...new Set(X.touches.map(t => t.type))] },
+    { name: '出ていく先', members: X.things.filter(t => t.dir === 'out').map(t => t.id) },
+  ],
+  detail: n => !thingById[n.id]
+    ? [['触るもの', X.touches.filter(t => t.type === n.id).map(t => `${thingById[t.thing].name}：${t.verb}（${placesText(t.places)}）`)]]
+    : [['触る型', X.touches.filter(t => t.thing === n.id).map(t => `${typeName(t.type)}：${t.verb}（${placesText(t.places)}）`)]],
+};
+$('meta-ext').textContent = `入ってくる口 ${X.things.filter(t => t.dir === 'in').length} ・ 出ていく先 ${X.things.filter(t => t.dir === 'out').length} ・ 外に触る型 ${extModel.groups[1].members.length} ・ 触る型が 2 つ以上ある外のもの ${derived.ext.count}`;
+table($('tbl-things'), ['外のもの', '向き', '触る型', '場所', '型の数'],
+  X.things.map(t => [t.name, t.dir === 'in' ? '入口' : '出口', typeNames(touchers[t.id] || []),
+    { code: X.touches.filter(u => u.thing === t.id).map(u => placesText(u.places)).join('、') }, String((touchers[t.id] || []).length)]), '外との接点の記録がありません。');
+noticeTable('ext');
+
+// ---- タブ -------------------------------------------------------------------
+const models = { types: typesModel, data: dataModel, ext: extModel }, canvases = {};
+const tabs = [...document.querySelectorAll('nav.tabs button')];
+function pick(tab) {
+  tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === tab)));
+  document.querySelectorAll('section.tab').forEach(s => { s.hidden = s.id !== 'tab-' + tab; });
+  if (canvases[tab]) canvases[tab].fit(); else canvases[tab] = canvas(tab, models[tab]);
+  try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// では失敗してよい */ }
+}
+tabs.forEach(b => { b.onclick = () => pick(b.dataset.t); });
+document.querySelectorAll('[data-fit]').forEach(b => { b.onclick = () => canvases[b.dataset.fit] && canvases[b.dataset.fit].fit(); });
+window.addEventListener('resize', () => Object.values(canvases).forEach(c => c.fit()));
+pick(['data', 'ext'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'types');
+})();
+</script>
+</body>
+</html>

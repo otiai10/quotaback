@@ -1,0 +1,351 @@
+{
+ "version": 1,
+ "types": {
+  "groups": [
+   {
+    "name": "画面と入口",
+    "members": [
+     "AnalyticsView",
+     "AppDelegate",
+     "Main",
+     "UsageStore"
+    ]
+   },
+   {
+    "name": "ログインと見た目",
+    "members": [
+     "ProviderIcon",
+     "AccountLogin",
+     "BrowserLogin"
+    ]
+   },
+   {
+    "name": "Core と設定",
+    "members": [
+     "UsageEngine",
+     "AccountView",
+     "AppConfig",
+     "AccountConfig",
+     "ObservationLog",
+     "Estimator",
+     "AnalyticsModel",
+     "ActivityLog",
+     "Providers",
+     "PollSchedule"
+    ]
+   },
+   {
+    "name": "境界 B：プロバイダ",
+    "members": [
+     "PollTarget",
+     "UsageProvider",
+     "RawResponseStore"
+    ]
+   },
+   {
+    "name": "Claude/",
+    "members": [
+     "ClaudeProvider",
+     "RawResponseFiles",
+     "CredentialSource",
+     "UsageClient",
+     "UsageRequestGate"
+    ]
+   },
+   {
+    "name": "Codex/",
+    "members": [
+     "CodexProvider",
+     "CodexHome",
+     "CodexRolloutReader"
+    ]
+   }
+  ],
+  "boxes": {
+   "AnalyticsView": [
+    540,
+    40
+   ],
+   "AppDelegate": [
+    780,
+    40
+   ],
+   "Main": [
+    60,
+    130
+   ],
+   "UsageStore": [
+    300,
+    130
+   ],
+   "ProviderIcon": [
+    1060,
+    40
+   ],
+   "AccountLogin": [
+    1060,
+    130
+   ],
+   "BrowserLogin": [
+    1060,
+    220
+   ],
+   "UsageEngine": [
+    60,
+    330
+   ],
+   "AccountView": [
+    300,
+    330
+   ],
+   "AppConfig": [
+    540,
+    330
+   ],
+   "AccountConfig": [
+    780,
+    330
+   ],
+   "ObservationLog": [
+    60,
+    420
+   ],
+   "Estimator": [
+    300,
+    420
+   ],
+   "AnalyticsModel": [
+    780,
+    420
+   ],
+   "ActivityLog": [
+    1060,
+    420
+   ],
+   "Providers": [
+    1060,
+    330
+   ],
+   "PollTarget": [
+    60,
+    560
+   ],
+   "UsageProvider": [
+    420,
+    560
+   ],
+   "RawResponseStore": [
+    780,
+    560
+   ],
+   "ClaudeProvider": [
+    300,
+    690
+   ],
+   "RawResponseFiles": [
+    540,
+    690
+   ],
+   "CredentialSource": [
+    60,
+    780
+   ],
+   "UsageClient": [
+    300,
+    780
+   ],
+   "UsageRequestGate": [
+    540,
+    780
+   ],
+   "CodexProvider": [
+    820,
+    690
+   ],
+   "CodexHome": [
+    820,
+    780
+   ],
+   "CodexRolloutReader": [
+    1060,
+    780
+   ],
+   "PollSchedule": [
+    540,
+    420
+   ]
+  }
+ },
+ "data": {
+  "boxes": {
+   "config": [
+    30,
+    30
+   ],
+   "account": [
+    30,
+    200
+   ],
+   "source": [
+    30,
+    400
+   ],
+   "latest": [
+    470,
+    30
+   ],
+   "history": [
+    470,
+    230
+   ],
+   "throttle": [
+    470,
+    450
+   ],
+   "window": [
+    910,
+    90
+   ],
+   "cycle": [
+    910,
+    370
+   ],
+   "activity": [
+    30,
+    600
+   ],
+   "raw": [
+    470,
+    600
+   ],
+   "legacy": [
+    910,
+    640
+   ]
+  }
+ },
+ "ext": {
+  "boxes": {
+   "Main": [
+    420,
+    40
+   ],
+   "AppDelegate": [
+    420,
+    110
+   ],
+   "UsagePanel": [
+    420,
+    180
+   ],
+   "LoginItem": [
+    420,
+    250
+   ],
+   "LoginMenuActions": [
+    420,
+    320
+   ],
+   "UsageStore": [
+    420,
+    390
+   ],
+   "AccountLogin": [
+    420,
+    460
+   ],
+   "BrowserLogin": [
+    420,
+    530
+   ],
+   "AppConfig": [
+    420,
+    600
+   ],
+   "CredentialSource": [
+    420,
+    670
+   ],
+   "UsageClient": [
+    420,
+    740
+   ],
+   "CodexHome": [
+    420,
+    810
+   ],
+   "CodexRolloutReader": [
+    420,
+    880
+   ],
+   "in-args": [
+    40,
+    40
+   ],
+   "in-click": [
+    40,
+    110
+   ],
+   "in-outside": [
+    40,
+    180
+   ],
+   "in-timer": [
+    40,
+    250
+   ],
+   "in-fs": [
+    40,
+    320
+   ],
+   "out-open": [
+    820,
+    40
+   ],
+   "out-loginitem": [
+    820,
+    106
+   ],
+   "out-pasteboard": [
+    820,
+    172
+   ],
+   "out-cli": [
+    820,
+    238
+   ],
+   "out-path": [
+    820,
+    304
+   ],
+   "out-home": [
+    820,
+    370
+   ],
+   "out-claudedir": [
+    820,
+    436
+   ],
+   "out-keychain": [
+    820,
+    502
+   ],
+   "out-api": [
+    820,
+    568
+   ],
+   "out-codexhome": [
+    820,
+    634
+   ],
+   "out-codexauth": [
+    820,
+    700
+   ],
+   "out-rollout": [
+    820,
+    766
+   ]
+  }
+ }
+}
