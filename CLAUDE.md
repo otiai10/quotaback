@@ -31,7 +31,7 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
 - `NSApp.setActivationPolicy(.accessory)` で Dock 非表示
 - `Core/` プロバイダに依存しない部分
   - `Observation.swift` `AccountKey`（`provider:account`）、`Cadence`（fixed / monthly / rolling / unknown）、`WindowObservation`、`ObservationBatch`、`CycleSummary`（閉じた周期の要約）
-  - `ObservationLog.swift` `latest.json`（最新バッチ、毎回上書き）と `observations.jsonl`（値が変わったときだけ追記、35日で間引き）と `cycles.jsonl`（閉じた周期ごとに1行、間引かない。`summarizeClosedCycles` / `rebuildCycles`）。開発中だけあった旧 `state.json` の取り込みは、リリース版の利用者が持っていないので削除した（#46）
+  - `ObservationLog.swift` `latest.json`（最新バッチ。書く前に読み直して、別プロセスが書いた新しい値を残す）と `observations.jsonl`（値が変わったときだけ追記、35日で間引き）と `cycles.jsonl`（閉じた周期ごとに1行、間引かない。`summarizeClosedCycles` / `rebuildCycles`）。開発中だけあった旧 `state.json` の取り込みは、リリース版の利用者が持っていないので削除した（#46）
   - `Estimator.swift` 観測 + 今の時刻 → `WindowEstimate`（exact / atLeast / reset、known / projected / unknown、100% 到達見込み）。純粋関数
   - `UsageEngine.swift` actor。取得 → 判定 → 記録の適用とログイン切り替え検知。取得の後は await を挟まずに、判定（`Attribution`）・取り消し・記録・生レスポンスの確定・パネル用の状態（`TargetStates`）の更新を 1 区間で行う（途中の状態を読ませない）。表示用の値は `TargetStates.status` を `Projection` に渡すだけ。UI と `--once` の両方がこれを使う
   - `Attribution.swift` 取り違え防止の判定（`Attribution`。I/O を持たない値で、指紋の割り当て・衝突・見送りの記憶を持ち、取得結果に対して「持ち主が変わった / 別アカウントのリセット時刻 / 別アカウントの認証情報 / 記録（必要なら取り消し付き）」を返す。取得前の「送らない」判定 `skipWithoutSending` も）と、置き場所ごとのログイン中・エラー・休止・紫の輪（`TargetStates`）。#51
@@ -129,7 +129,7 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
 
 ## 既知の小さな問題
 - ログイン中のアカウントで、リセット時刻を過ぎてから次の取得までの間は「ログイン中」なのに「リセット済み」と出る
-- `--once` の記録は、起動中のアプリが自分の保存で上書きすることがある
+- アプリと `--once` は別のプロセスで同じファイルに書く。latest.json は書く前に読み直してアカウントごとに観測時刻が新しい方を残し（取り違えで取り消したアカウントは自分の値）、読んだ値はアプリの中にも取り込む。履歴と要約は取り消し・作り直しの前にファイルの行を取り込んでから書き直す（#53）。ロックは無いので、読み直しから書き込みまでの一瞬と、同時の追記では片方が欠けうる（`--once` は数秒で終わるのでまれ）。`--rebuild-cycles` はアプリを止めて使う
 - 実レスポンスは `~/.config/quotaback/last-response-<email>.json`（そのアカウントとして記録したものだけ）と `last-response-unverified.json`（持ち主を問わず最新の1件。見送ったもの・解析できなかったものも入る）に保存される。形式が変わったらこれを見て `UsageClient.parse` を直す
 
 ## 設計上の決定（変えるならユーザーに確認）
