@@ -29,10 +29,7 @@ struct ObservationLog {
             for b in list { log.latest[b.account] = b }
         }
         log.loadCycles()
-        if let text = try? String(contentsOf: log.historyURL, encoding: .utf8) {
-            let all = text.split(separator: "\n").compactMap {
-                try? decoder.decode(ObservationBatch.self, from: Data($0.utf8))
-            }
+        if let all = log.readHistoryFile() {
             log.history = all.filter { now.timeIntervalSince($0.observedAt) < retention }
             // Summarize before pruning the file so that a cycle is summarized from all of its observations
             log.summarizeClosedCycles(in: all, now: now)
@@ -73,6 +70,8 @@ struct ObservationLog {
     /// when values change, so that batch may be older than the last correct latest (same values, earlier time).
     /// Cycle summaries are rebuilt afterwards, so a cycle closed from retracted observations leaves no row behind
     mutating func retract(of account: AccountKey, from: Date, through: Date = .distantFuture, now: Date = Date()) {
+        // Another process (`--once`) may have written since this one loaded: work on everything in the files (#53)
+        absorbFiles(now: now)
         let range = from...through
         let before = history.count
         history.removeAll { $0.account == account && range.contains($0.observedAt) }
@@ -80,7 +79,7 @@ struct ObservationLog {
         var changed = history.count != before
         if let current = latest[account], range.contains(current.observedAt) {
             latest[account] = history.last { $0.account == account && $0.observedAt < from }
-            saveLatest()
+            saveLatest(retracted: account)
             changed = true
         }
         if changed { _ = rebuildCycles(now: now) }
@@ -161,6 +160,7 @@ struct ObservationLog {
     /// Recreates the summaries from the raw log (e.g. after fixing a mix-up in it). Summaries of cycles that
     /// started before the oldest retained observation can't be recreated, so they are kept. Returns the count
     mutating func rebuildCycles(now: Date = Date()) -> Int {
+        absorbFiles(now: now)
         let oldest = (history + latest.values).map(\.observedAt).min() ?? .distantFuture
         cycles.removeAll { $0.firstObservedAt >= oldest }
         rewriteCycles()
@@ -209,7 +209,11 @@ struct ObservationLog {
 
     // MARK: - Files
 
-    private func saveLatest() {
+    /// Writes latest.json. Reads it first and keeps, per account, whichever batch was observed later, so a value another
+    /// process (`--once`) wrote since this one loaded isn't lost, and takes those into memory too (#53).
+    /// `retracted`: an account this process just retracted a mix-up for; its value here wins, even if it's none
+    private mutating func saveLatest(retracted: AccountKey? = nil) {
+        mergeLatestFile(except: retracted)
         let list = latest.values.sorted { $0.account < $1.account }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         if let data = try? Self.encoder(pretty: true).encode(list) {
@@ -230,10 +234,54 @@ struct ObservationLog {
         }
     }
 
+    private func readHistoryFile() -> [ObservationBatch]? {
+        guard let text = try? String(contentsOf: historyURL, encoding: .utf8) else { return nil }
+        return text.split(separator: "\n").compactMap { try? Self.decoder.decode(ObservationBatch.self, from: Data($0.utf8)) }
+    }
+
+    private func readCyclesFile() -> [CycleSummary]? {
+        guard let text = try? String(contentsOf: cyclesURL, encoding: .utf8) else { return nil }
+        return text.split(separator: "\n").compactMap { try? Self.decoder.decode(CycleSummary.self, from: Data($0.utf8)) }
+    }
+
+    /// Takes in what another process (`--once`) wrote since this one loaded — latest values, history lines and cycle
+    /// rows — before an operation rewrites those files (retract, rebuild), so they are neither lost nor left out of
+    /// it (#53). History older than the retention is left out, as at load
+    private mutating func absorbFiles(now: Date) {
+        mergeLatestFile()
+        if let onDisk = readHistoryFile() {
+            // Stored times have whole seconds (ISO 8601), while times recorded in this process may not
+            func id(_ b: ObservationBatch) -> String { "\(b.account.id) \(Int(b.observedAt.timeIntervalSince1970.rounded(.down)))" }
+            var known = Set(history.map(id))
+            let extra = onDisk.filter { now.timeIntervalSince($0.observedAt) < Self.retention && known.insert(id($0)).inserted }
+            if !extra.isEmpty {
+                history = (history + extra).enumerated()
+                    .sorted { ($0.element.observedAt, $0.offset) < ($1.element.observedAt, $1.offset) }
+                    .map(\.element)
+            }
+        }
+        if let onDisk = readCyclesFile() {
+            var done = summarizedResets()
+            for s in onDisk where !(done[s.windowID] ?? []).contains(where: { Self.sameCycle($0, s.resetsAt) }) {
+                done[s.windowID, default: []].append(s.resetsAt)
+                cycles.append(s)
+            }
+        }
+    }
+
+    /// Takes in, per account, a batch in latest.json observed later than the one in memory (except `retracted`)
+    private mutating func mergeLatestFile(except retracted: AccountKey? = nil) {
+        guard let data = try? Data(contentsOf: latestURL),
+              let onDisk = try? Self.decoder.decode([ObservationBatch].self, from: data) else { return }
+        for b in onDisk where b.account != retracted {
+            if let mine = latest[b.account], mine.observedAt >= b.observedAt { continue }
+            latest[b.account] = b
+        }
+    }
+
     /// Reads cycles.jsonl. Rows for the same cycle (e.g. written by both `--rebuild-cycles` and the app) keep the last
     private mutating func loadCycles() {
-        guard let text = try? String(contentsOf: cyclesURL, encoding: .utf8) else { return }
-        let all = text.split(separator: "\n").compactMap { try? Self.decoder.decode(CycleSummary.self, from: Data($0.utf8)) }
+        guard let all = readCyclesFile() else { return }
         var kept: [String: [Date]] = [:]
         for s in all.reversed() where !(kept[s.windowID] ?? []).contains(where: { Self.sameCycle($0, s.resetsAt) }) {
             kept[s.windowID, default: []].append(s.resetsAt)
