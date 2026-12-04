@@ -36,9 +36,7 @@ final class UsageStore: ObservableObject {
 
     /// Interval for recomputing estimates (e.g. passing a reset time) and checking config.json
     static let watchInterval: TimeInterval = 15
-    static let switchCheckInterval = Poller.switchCheckInterval
     static let switchDebounce = Poller.switchDebounce
-    static let retryDelays = Poller.retryDelays
 
     /// The latest refresh task (for tests to wait on) and how many have been started
     var lastTask: Task<Void, Never>? { poller.lastTask }
@@ -51,13 +49,13 @@ final class UsageStore: ObservableObject {
         config = settings.config
         L10n.apply(config.language)
         poller = Poller(engine: engine,
-                        discover: { [unowned self] in self.deps.targets(self.config) },
+                        discover: { [weak self] in self.map { $0.deps.targets($0.config) } ?? [] },
                         now: deps.now, sleep: deps.sleep,
-                        afterRefresh: { [unowned self] in
-                            await self.registerObservedAccounts()
-                            await self.updateViews()
+                        afterRefresh: { [weak self] in
+                            await self?.registerObservedAccounts()
+                            await self?.updateViews()
                         },
-                        onRefreshing: { [unowned self] in self.refreshing = $0 })
+                        onRefreshing: { [weak self] in self?.refreshing = $0 })
         if deps.runsInBackground {
             settings.watch(every: Self.watchInterval,
                            onEdit: { [weak self] in self?.configMaybeChanged() },
@@ -66,7 +64,7 @@ final class UsageStore: ObservableObject {
         start()
     }
 
-    func start() {
+    private func start() {
         Task { await updateViews() }
         poller.start(scheduling: deps.runsInBackground)
     }
@@ -106,6 +104,7 @@ final class UsageStore: ObservableObject {
 
     /// Adds observed accounts missing from config.json. Keeps every observed account in the config
     /// so its label can be edited. Fetch targets don't change, so no refetch
+    /// `config` mirrors `settings.config`: it is assigned here and in `configMaybeChanged`, the only places it changes
     private func registerObservedAccounts() async {
         if settings.register(await engine.observedAccounts) { config = settings.config }
     }

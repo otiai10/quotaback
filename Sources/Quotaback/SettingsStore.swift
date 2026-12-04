@@ -62,6 +62,7 @@ final class SettingsStore {
     /// Calls `onEdit` when the directory changes, and `onTick` every `interval` (the caller checks there too)
     func watch(every interval: TimeInterval, onEdit: @escaping @MainActor () -> Void,
                onTick: @escaping @MainActor () -> Void) {
+        watcher?.cancel()
         let directory = url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let fd = open(directory.path, O_EVTONLY)
