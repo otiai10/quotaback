@@ -34,7 +34,7 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
   - `ObservationLog.swift` `latest.json`（最新バッチ、毎回上書き）と `observations.jsonl`（値が変わったときだけ追記、35日で間引き）と `cycles.jsonl`（閉じた周期ごとに1行、間引かない。`summarizeClosedCycles` / `rebuildCycles`）。開発中だけあった旧 `state.json` の取り込みは、リリース版の利用者が持っていないので削除した（#46）
   - `Estimator.swift` 観測 + 今の時刻 → `WindowEstimate`（exact / atLeast / reset、known / projected / unknown、100% 到達見込み）。純粋関数
   - `UsageEngine.swift` actor。観測→記録、ログイン切り替え検知、取り違え防止。表示用の値は今の状態（ログイン中・エラー・休止・紫の輪）を `Projection.Status` にまとめて `Projection` に渡すだけ。UI と `--once` の両方がこれを使う
-  - `Projection.swift` 表示の値を作る純粋関数（`accountViews` / `analytics`、表示名の整形 `defaultLabel` / `localPart`、確定値とみなす期間 `freshness`）。保存された観測・今の時刻・`Status` だけから作る（#50）。`AccountView.swift` は表示用の型
+  - `Projection.swift` 表示の値を作る純粋関数（`accountViews` / `analytics`、表示名の整形 `localPart`、確定値とみなす期間 `freshness`）。保存された観測・今の時刻・`Status` だけから作る（#50）。`AccountView.swift` は表示用の型
   - `Provider.swift` `UsageProvider` プロトコル（観測の対象 `targets` に加えて、識別子 `id`・表示名 `name`・ロゴの SVG パス `logoPath`・ログインの仕方 `login`（`LoginCommand`）。プロバイダごとに違う事実はここに置き、画面側は `Providers.named(key.provider)` で引く。#44）と `PollTarget`（owner / ownerStamp / fetch のクロージャ）
   - `PollSchedule.swift` 取得間隔の定数と、最新の観測から次の取得までの間隔を決める純粋関数（「取得のタイミング」）
 - `Claude/` Claude 固有

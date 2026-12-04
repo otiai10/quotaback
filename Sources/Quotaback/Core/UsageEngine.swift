@@ -26,8 +26,6 @@ actor UsageEngine {
     /// How long a conflict must persist before it counts as a real owner change.
     /// Whichever of the owner info and the credentials `/login` writes first, both should be in place by then
     static let conflictSettle: TimeInterval = 30
-    /// How long after an observation a logged-in account's value still counts as current (exact)
-    static let freshness = Projection.freshness
     /// Target → the owner last checked and the mtime of its source (for switch detection)
     private var knownOwner: [String: String?] = [:]
     private var knownStamp: [String: Date?] = [:]
@@ -222,7 +220,7 @@ actor UsageEngine {
 
     // MARK: - Views
 
-    /// For the Analytics window: cycle summaries and the current cycle of logged-in accounts (`views` from `accountViews`)
+    /// For the Analytics window (`views` from `accountViews`)
     func analytics(views: [AccountView], now: Date = Date()) -> AnalyticsInput {
         Projection.analytics(views: views, log: log, now: now)
     }

@@ -10,7 +10,7 @@ enum Projection {
         var live: Set<AccountKey> = []
         /// Account → the last real error (not a pause)
         var errors: [AccountKey: String] = [:]
-        /// Account → until when fetching is paused (429 / the gate). Only pauses that haven't ended
+        /// Account → until when fetching is paused (429 / the gate). The caller leaves out pauses that have ended
         var paused: [AccountKey: Date] = [:]
         /// Account → the account its credentials seem to belong to, while fetches are skipped as a mix-up (#29)
         var credentialsOf: [AccountKey: AccountKey] = [:]
@@ -72,7 +72,7 @@ enum Projection {
     }
 
     /// Menu bar text when there is neither emoji nor label: the first letter of the email, or "?" if the owner is unknown
-    static func defaultLabel(for key: AccountKey) -> String {
+    private static func defaultLabel(for key: AccountKey) -> String {
         guard !key.account.hasPrefix("?"), let c = key.account.first else { return "?" }
         return String(c).uppercased()
     }

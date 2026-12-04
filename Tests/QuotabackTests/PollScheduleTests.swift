@@ -36,7 +36,7 @@ final class PollScheduleTests: XCTestCase {
 
     /// A logged-in value observed on the regular schedule must still count as exact until the next observation
     func testFreshnessCoversRegularInterval() {
-        XCTAssertGreaterThan(UsageEngine.freshness, PollSchedule.regular)
+        XCTAssertGreaterThan(Projection.freshness, PollSchedule.regular)
         XCTAssertGreaterThan(AnalyticsModel.lowerBoundGap, PollSchedule.regular)
     }
 }
