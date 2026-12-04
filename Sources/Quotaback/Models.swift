@@ -99,13 +99,13 @@ struct AppConfig: Codable, Equatable {
     )
 
     /// Reads the config file. If it doesn't exist, writes the default and returns it.
-    static func load() -> AppConfig {
-        if case .success(let cfg) = read() { return cfg }
-        if !FileManager.default.fileExists(atPath: path.path) {
-            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    static func load(from url: URL = path) -> AppConfig {
+        if case .success(let cfg) = read(from: url) { return cfg }
+        if !FileManager.default.fileExists(atPath: url.path) {
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             let enc = JSONEncoder()
             enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-            if let data = try? enc.encode(fallback) { try? data.write(to: path) }
+            if let data = try? enc.encode(fallback) { try? data.write(to: url) }
         }
         return fallback
     }

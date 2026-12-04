@@ -17,7 +17,19 @@ final class UsageStore: ObservableObject {
     /// Message when config.json can't be read (keeps running with the previous settings)
     @Published private(set) var configError: String?
 
-    private let engine = UsageEngine(log: ObservationLog.load())
+    /// What the store reads from and how it keeps time. The defaults are the app's; tests swap them
+    struct Dependencies {
+        var configURL = AppConfig.path
+        var logDirectory = AppConfig.directory
+        var targets: @MainActor (AppConfig) -> [PollTarget] = { Providers.targets(config: $0) }
+        var now: @Sendable () -> Date = { Date() }
+        var sleep: @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
+        /// Timers and the config directory watcher. Off in tests, which drive the store by hand
+        var runsInBackground = true
+    }
+
+    private let deps: Dependencies
+    private let engine: UsageEngine
     private var targets: [PollTarget] = []
     private var refreshTimer: Timer?
     private var watchTimer: Timer?
@@ -34,25 +46,32 @@ final class UsageStore: ObservableObject {
     /// Interval for checking login switches. Only looks at the mtime of `.claude.json` and reads it only when it changed
     static let switchCheckInterval: TimeInterval = 2
     /// Delay between detecting a switch and fetching (lets the credential write catch up)
-    static let switchDebounce: UInt64 = 1_000_000_000
+    static let switchDebounce: TimeInterval = 1
     /// Retries (seconds later) after skipping mid-switch. The second one comes after the mix-up check settles
     static let retryDelays: [TimeInterval] = [5, UsageEngine.conflictSettle + 5]
 
-    init() {
-        config = AppConfig.load()
+    /// The latest refresh task (for tests to wait on) and how many have been started
+    private(set) var lastTask: Task<Void, Never>?
+    private(set) var tasksStarted = 0
+
+    init(_ deps: Dependencies = Dependencies()) {
+        self.deps = deps
+        engine = UsageEngine(log: ObservationLog.load(directory: deps.logDirectory, now: deps.now()))
+        config = AppConfig.load(from: deps.configURL)
         L10n.apply(config.language)
-        configStamp = AppConfig.modificationDate()
-        watchConfigDirectory()
+        configStamp = AppConfig.modificationDate(of: deps.configURL)
+        if deps.runsInBackground { watchConfigDirectory() }
         start()
     }
 
     func start() {
-        targets = Providers.targets(config: config)
+        targets = deps.targets(config)
         refreshTimer?.invalidate()
         watchTimer?.invalidate()
         switchTimer?.invalidate()
         Task { await updateViews() }
         refreshAll(reason: "start")
+        guard deps.runsInBackground else { return }
         refreshTimer = Timer.scheduledTimer(withTimeInterval: PollSchedule.tick, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refreshDue(reason: "timer") }
         }
@@ -66,7 +85,8 @@ final class UsageStore: ObservableObject {
 
     /// When the panel opens: check for a switch now, and fetch what is due without waiting for the next tick.
     /// Opening the panel is not an explicit fetch, so it follows `PollSchedule` (the "Refresh" menu doesn't)
-    func panelOpened() {
+    @discardableResult
+    func panelOpened() -> Task<Void, Never> {
         Task {
             await checkSwitch(reason: "panel")
             await refreshDue(reason: "panel")
@@ -78,8 +98,9 @@ final class UsageStore: ObservableObject {
     /// Editors save via a temp file + rename, which breaks watching the file itself, so watch the directory.
     /// Some ways of rewriting produce no directory event, so watch() also checks the mtime.
     private func watchConfigDirectory() {
-        try? FileManager.default.createDirectory(at: AppConfig.directory, withIntermediateDirectories: true)
-        let fd = open(AppConfig.directory.path, O_EVTONLY)
+        let directory = deps.configURL.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let fd = open(directory.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
         source.setEventHandler { [weak self] in
@@ -91,12 +112,12 @@ final class UsageStore: ObservableObject {
     }
 
     /// Applies config.json if it changed. Display-only changes such as labels don't trigger a refetch
-    private func configMaybeChanged() {
-        let stamp = AppConfig.modificationDate()
+    func configMaybeChanged() {
+        let stamp = AppConfig.modificationDate(of: deps.configURL)
         guard stamp != configStamp else { return }
         configStamp = stamp
         guard stamp != nil else { return }   // Briefly missing in the middle of a save
-        switch AppConfig.read() {
+        switch AppConfig.read(from: deps.configURL) {
         case .success(let new):
             configError = nil
             guard new != config else { return }
@@ -115,21 +136,21 @@ final class UsageStore: ObservableObject {
     /// so its label can be edited. Fetch targets don't change, so no refetch
     private func registerObservedAccounts() async {
         guard configError == nil,
-              let new = AppConfig.registerAccounts(await engine.observedAccounts) else { return }
-        configStamp = AppConfig.modificationDate()
+              let new = AppConfig.registerAccounts(await engine.observedAccounts, at: deps.configURL) else { return }
+        configStamp = AppConfig.modificationDate(of: deps.configURL)
         config = new
     }
 
     /// Fetches the targets whose `PollSchedule` interval has passed since their last attempt.
     /// When anything is due, also rediscovers locations (e.g. a newly added `CLAUDE_CONFIG_DIR`); new ones are due at once
-    private func refreshDue(reason: String) async {
+    func refreshDue(reason: String) async {
         guard !(await dueTargets(targets)).isEmpty else { return }
-        targets = Providers.targets(config: config)
+        targets = deps.targets(config)
         refresh(await dueTargets(targets), reason: reason)
     }
 
     private func dueTargets(_ list: [PollTarget]) async -> [PollTarget] {
-        let now = Date()
+        let now = deps.now()
         var due: [PollTarget] = []
         for t in list {
             guard let last = lastAttempt[t.id] else { due.append(t); continue }
@@ -143,7 +164,7 @@ final class UsageStore: ObservableObject {
 
     /// Fetches all targets now (start, the "Refresh" menu, a language change). Also rediscovers locations
     func refreshAll(reason: String = "manual") {
-        targets = Providers.targets(config: config)
+        targets = deps.targets(config)
         refresh(targets, reason: reason)
     }
 
@@ -156,10 +177,11 @@ final class UsageStore: ObservableObject {
             return
         }
         refreshing = true
-        let started = Date()
+        let started = deps.now()
         for t in list { lastAttempt[t.id] = started }
-        Task {
-            let reports = await engine.refresh(list, reason: reason)
+        tasksStarted += 1
+        lastTask = Task {
+            let reports = await engine.refresh(list, reason: reason, now: deps.now)
             await registerObservedAccounts()
             await updateViews()
             refreshing = false
@@ -173,27 +195,27 @@ final class UsageStore: ObservableObject {
                 return nil
             }
             if !skipped.isEmpty && attempt < Self.retryDelays.count {
-                try? await Task.sleep(nanoseconds: UInt64(Self.retryDelays[attempt] * 1_000_000_000))
+                await deps.sleep(Self.retryDelays[attempt])
                 refresh(skipped, reason: "retry", attempt: attempt + 1)
             }
         }
     }
 
     /// Immediately fetches only the targets whose login switched
-    private func checkSwitch(reason: String = "switch") async {
+    func checkSwitch(reason: String = "switch") async {
         let changed = await engine.changedTargets(targets)
         guard !changed.isEmpty else { return }
-        try? await Task.sleep(nanoseconds: Self.switchDebounce)
+        await deps.sleep(Self.switchDebounce)
         refresh(changed, reason: reason)
     }
 
-    private func watch() async {
+    func watch() async {
         configMaybeChanged()
         await updateViews()
     }
 
     private func updateViews() async {
-        let now = Date()
+        let now = deps.now()
         accounts = await engine.accountViews(config: config.accounts, now: now)
         if analyticsVisible { analytics = await engine.analytics(views: accounts, now: now) }
     }
