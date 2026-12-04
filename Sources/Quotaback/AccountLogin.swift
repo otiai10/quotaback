@@ -34,32 +34,24 @@ enum AccountLogin {
         }
     }
 
-    static func quote(_ value: String) -> String {
-        "'" + value.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
+    static func login(for key: AccountKey) -> LoginCommand? {
+        Providers.named(key.provider)?.login
     }
 
     static func command(for key: AccountKey) -> String? {
-        switch key.provider {
-        case ClaudeProvider.id: return "claude auth login --email \(quote(key.account))"
-        case CodexProvider.id: return "codex login"
-        default: return nil
-        }
+        login(for: key)?.shellCommand(key.account)
     }
 
     static func clientName(for key: AccountKey) -> String {
-        key.provider == ClaudeProvider.id ? "Claude Code" : "Codex CLI"
+        login(for: key)?.clientName ?? key.provider
     }
 
     static func arguments(for key: AccountKey) -> [String]? {
-        switch key.provider {
-        case ClaudeProvider.id: return ["auth", "login", "--claudeai", "--email", key.account]
-        case CodexProvider.id: return ["login"]
-        default: return nil
-        }
+        login(for: key)?.arguments(key.account)
     }
 
     static func executable(for key: AccountKey) -> URL? {
-        let name = key.provider == ClaudeProvider.id ? "claude" : "codex"
+        guard let name = login(for: key)?.executableName else { return nil }
         let home = FileManager.default.homeDirectoryForCurrentUser
         let paths = [home.appendingPathComponent(".local/bin").path,
                      home.appendingPathComponent(".npm-global/bin").path,

@@ -324,11 +324,7 @@ struct AccountView: Identifiable, Hashable {
     var id: String { key.id }
 
     var providerName: String {
-        switch key.provider {
-        case ClaudeProvider.id: return "Claude"
-        case CodexProvider.id: return "Codex"
-        default: return key.provider.capitalized
-        }
+        Providers.named(key.provider)?.name ?? key.provider.capitalized
     }
 
     /// Representative window: the fullest usage-limit window (the menu bar % is this window's value).

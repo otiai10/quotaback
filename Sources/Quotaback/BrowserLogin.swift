@@ -54,7 +54,7 @@ final class BrowserLogin: NSObject, ObservableObject, NSWindowDelegate {
         submittingCode = false
         outputTail = ""
         failureHint = nil
-        acceptsCode = key.provider == ClaudeProvider.id
+        acceptsCode = AccountLogin.login(for: key)?.acceptsCode ?? false
         stopped = false
         guard let executable = resolveExecutable(key),
               let arguments = AccountLogin.arguments(for: key) else {
@@ -122,7 +122,7 @@ final class BrowserLogin: NSObject, ObservableObject, NSWindowDelegate {
             return
         }
         guard Self.isCompleteCode(value) else {
-            codeError = "ここには Claude Code の認可後に表示される、# を含む CLI 用コードを入力してください。"
+            codeError = "ここには \(clientName) の認可後に表示される、# を含む CLI 用コードを入力してください。"
             return
         }
         do {

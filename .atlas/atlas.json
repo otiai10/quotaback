@@ -1,7 +1,7 @@
 {
  "version": 1,
  "repo": "quotaback",
- "commit": "21fb420",
+ "commit": "52e4ca5",
  "scope": {
   "roots": [
    "Sources/Quotaback"
@@ -31,7 +31,7 @@
     "place": {
      "file": "Sources/Quotaback/AccountLogin.swift",
      "lines": [
-      76
+      68
      ]
     }
    },
@@ -241,7 +241,7 @@
     "place": {
      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
      "lines": [
-      72
+      82
      ]
     }
    },
@@ -320,7 +320,7 @@
     "place": {
      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
      "lines": [
-      25
+      35
      ]
     }
    },
@@ -676,7 +676,7 @@
     "place": {
      "file": "Sources/Quotaback/Core/Provider.swift",
      "lines": [
-      4
+      5
      ]
     }
    },
@@ -687,7 +687,7 @@
     "place": {
      "file": "Sources/Quotaback/Core/Provider.swift",
      "lines": [
-      9
+      18
      ]
     }
    },
@@ -698,7 +698,7 @@
     "place": {
      "file": "Sources/Quotaback/Core/Provider.swift",
      "lines": [
-      19
+      52
      ]
     }
    },
@@ -709,7 +709,7 @@
     "place": {
      "file": "Sources/Quotaback/Core/Provider.swift",
      "lines": [
-      37
+      70
      ]
     }
    },
@@ -720,7 +720,7 @@
     "place": {
      "file": "Sources/Quotaback/Core/Provider.swift",
      "lines": [
-      44
+      77
      ]
     }
    },
@@ -847,6 +847,17 @@
       6
      ]
     }
+   },
+   {
+    "id": "LoginCommand",
+    "name": "LoginCommand",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/Provider.swift",
+     "lines": [
+      32
+     ]
+    }
    }
   ],
   "refs": [
@@ -890,9 +901,9 @@
       "lines": [
        6,
        41,
+       45,
        49,
-       53,
-       61
+       53
       ]
      }
     ]
@@ -908,38 +919,6 @@
       "lines": [
        11,
        12
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountLogin>ClaudeProvider",
-    "from": "AccountLogin",
-    "to": "ClaudeProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AccountLogin.swift",
-      "lines": [
-       43,
-       50,
-       55,
-       62
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountLogin>CodexProvider",
-    "from": "AccountLogin",
-    "to": "CodexProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AccountLogin.swift",
-      "lines": [
-       44,
-       56
       ]
      }
     ]
@@ -1068,34 +1047,6 @@
     ]
    },
    {
-    "id": "AccountView>ClaudeProvider",
-    "from": "AccountView",
-    "to": "ClaudeProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       328
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountView>CodexProvider",
-    "from": "AccountView",
-    "to": "CodexProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       329
-      ]
-     }
-    ]
-   },
-   {
     "id": "AccountView>WindowEstimate",
     "from": "AccountView",
     "to": "WindowEstimate",
@@ -1105,7 +1056,7 @@
       "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
        317,
-       336
+       332
       ]
      }
     ]
@@ -1608,6 +1559,7 @@
       "lines": [
        35,
        48,
+       57,
        60
       ]
      }
@@ -1623,20 +1575,6 @@
       "file": "Sources/Quotaback/BrowserLogin.swift",
       "lines": [
        218
-      ]
-     }
-    ]
-   },
-   {
-    "id": "BrowserLogin>ClaudeProvider",
-    "from": "BrowserLogin",
-    "to": "ClaudeProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/BrowserLogin.swift",
-      "lines": [
-       57
       ]
      }
     ]
@@ -1664,7 +1602,7 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       7
+       17
       ]
      }
     ]
@@ -1678,8 +1616,8 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       38,
-       48
+       48,
+       58
       ]
      }
     ]
@@ -1693,9 +1631,9 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       9,
-       22,
-       31
+       19,
+       32,
+       41
       ]
      }
     ]
@@ -1709,8 +1647,8 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       28,
-       30
+       38,
+       40
       ]
      }
     ]
@@ -1724,8 +1662,8 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       7,
-       10
+       17,
+       20
       ]
      }
     ]
@@ -1739,8 +1677,8 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       8,
-       28
+       18,
+       38
       ]
      }
     ]
@@ -1754,8 +1692,8 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       18,
-       30
+       28,
+       40
       ]
      }
     ]
@@ -1783,8 +1721,8 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       81,
-       96
+       91,
+       106
       ]
      }
     ]
@@ -1798,8 +1736,8 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       80,
-       89
+       90,
+       99
       ]
      }
     ]
@@ -1813,8 +1751,8 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       82,
-       87
+       92,
+       97
       ]
      }
     ]
@@ -1828,8 +1766,8 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       82,
-       87
+       92,
+       97
       ]
      }
     ]
@@ -1843,7 +1781,7 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       11
+       21
       ]
      }
     ]
@@ -1857,7 +1795,7 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       12
+       22
       ]
      }
     ]
@@ -1871,8 +1809,8 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       11,
-       13
+       21,
+       23
       ]
      }
     ]
@@ -2026,7 +1964,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       45
+       78
       ]
      }
     ]
@@ -2098,8 +2036,8 @@
      {
       "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       77,
-       80
+       69,
+       72
       ]
      }
     ]
@@ -2113,9 +2051,9 @@
      {
       "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       86,
-       90,
-       94
+       78,
+       82,
+       86
       ]
      }
     ]
@@ -2394,7 +2332,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       27
+       60
       ]
      }
     ]
@@ -2408,35 +2346,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       29
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ProviderIcon>ClaudeProvider",
-    "from": "ProviderIcon",
-    "to": "ClaudeProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/ProviderIcon.swift",
-      "lines": [
-       8
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ProviderIcon>CodexProvider",
-    "from": "ProviderIcon",
-    "to": "CodexProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/ProviderIcon.swift",
-      "lines": [
-       9
+       62
       ]
      }
     ]
@@ -2450,7 +2360,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       12
+       21
       ]
      }
     ]
@@ -2464,7 +2374,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       10
+       19
       ]
      }
     ]
@@ -2478,7 +2388,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       10
+       19
       ]
      }
     ]
@@ -2492,7 +2402,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       12
+       21
       ]
      }
     ]
@@ -2506,7 +2416,8 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       10
+       19,
+       26
       ]
      }
     ]
@@ -2520,7 +2431,7 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       73
+       83
       ]
      }
     ]
@@ -2534,7 +2445,7 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       72
+       82
       ]
      }
     ]
@@ -2958,7 +2869,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       6
+       15
       ]
      }
     ]
@@ -2972,7 +2883,7 @@
      {
       "file": "Sources/Quotaback/Core/Provider.swift",
       "lines": [
-       6
+       15
       ]
      }
     ]
@@ -3255,6 +3166,105 @@
       ]
      }
     ]
+   },
+   {
+    "id": "UsageProvider>LoginCommand",
+    "from": "UsageProvider",
+    "to": "LoginCommand",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ClaudeProvider>LoginCommand",
+    "from": "ClaudeProvider",
+    "to": "LoginCommand",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       10,
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexProvider>LoginCommand",
+    "from": "CodexProvider",
+    "to": "LoginCommand",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "lines": [
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountLogin>LoginCommand",
+    "from": "AccountLogin",
+    "to": "LoginCommand",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AccountLogin.swift",
+      "lines": [
+       37
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountLogin>Providers",
+    "from": "AccountLogin",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AccountLogin.swift",
+      "lines": [
+       38
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountView>Providers",
+    "from": "AccountView",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       327
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ProviderIcon>Providers",
+    "from": "ProviderIcon",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/ProviderIcon.swift",
+      "lines": [
+       13
+      ]
+     }
+    ]
    }
   ],
   "boundaries": [
@@ -3286,11 +3296,12 @@
    {
     "id": "B",
     "name": "B：プロバイダ",
-    "shape": "protocol UsageProvider、RawResponseStore と、クロージャの束 PollTarget",
+    "shape": "protocol UsageProvider、RawResponseStore と、クロージャの束 PollTarget、LoginCommand",
     "via": [
      "UsageProvider",
      "RawResponseStore",
-     "PollTarget"
+     "PollTarget",
+     "LoginCommand"
     ],
     "inside": {
      "dirs": [
@@ -3307,8 +3318,8 @@
     "allowed": [
      "Providers"
     ],
-    "hides": "取得の方法、認証情報の場所、持ち主の読み方、取得の最小間隔と 429 の休止",
-    "shows": "targets(config:)、owner、ownerStamp、fetch、confirm、discard"
+    "hides": "取得の方法、認証情報の場所、持ち主の読み方、取得の最小間隔と 429 の休止、表示名とロゴとログインの仕方の中身",
+    "shows": "targets(config:)、id、name、logoPath、login、Providers.named、owner、ownerStamp、fetch、confirm、discard"
    }
   ]
  },
@@ -3935,9 +3946,9 @@
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       80,
-       84,
-       88
+       90,
+       94,
+       98
       ]
      }
     ]
@@ -4156,8 +4167,8 @@
      {
       "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       98,
-       99
+       90,
+       91
       ]
      }
     ]
@@ -4185,7 +4196,7 @@
      {
       "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       69
+       61
       ]
      }
     ]
@@ -4214,7 +4225,7 @@
      {
       "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       63
+       55
       ]
      }
     ]
@@ -4271,7 +4282,7 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       36
+       46
       ]
      }
     ]
@@ -4327,7 +4338,7 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       38
+       48
       ]
      }
     ]
@@ -4341,8 +4352,8 @@
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       32,
-       44
+       42,
+       54
       ]
      }
     ]

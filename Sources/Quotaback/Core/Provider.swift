@@ -1,7 +1,16 @@
 import Foundation
 
 /// A usage source (provider): Claude or Codex.
+/// Everything that differs per provider lives here, so adding one touches only its own files and `Providers.all`
 protocol UsageProvider {
+    /// The `provider` part of `AccountKey` and `config.json`
+    var id: String { get }
+    /// Shown in the panel header (e.g. "Claude")
+    var name: String { get }
+    /// SVG path data (24x24 viewBox) of the logo, or nil to show the name instead
+    var logoPath: String? { get }
+    /// How to log in with the provider's CLI, or nil if the app offers no login
+    var login: LoginCommand? { get }
     /// Lists the targets to observe (credential locations) from the config
     func targets(config: AppConfig) -> [PollTarget]
 }
@@ -11,6 +20,30 @@ enum Providers {
 
     static func targets(config: AppConfig) -> [PollTarget] {
         all.flatMap { $0.targets(config: config) }
+    }
+
+    /// The provider with this id, or nil for an unknown one
+    static func named(_ id: String) -> UsageProvider? {
+        all.first { $0.id == id }
+    }
+}
+
+/// How to log an account in with a provider's CLI
+struct LoginCommand: Sendable {
+    /// e.g. "Claude Code"
+    let clientName: String
+    /// File name looked up in PATH and the usual install directories
+    let executableName: String
+    /// Arguments for running the CLI directly (no shell)
+    let arguments: @Sendable (_ account: String) -> [String]
+    /// The command line the user can copy into a shell
+    let shellCommand: @Sendable (_ account: String) -> String
+    /// Whether the CLI asks for an authorization code pasted back from the browser
+    let acceptsCode: Bool
+
+    /// Quotes a value as one literal shell argument
+    static func quote(_ value: String) -> String {
+        "'" + value.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
     }
 }
 
