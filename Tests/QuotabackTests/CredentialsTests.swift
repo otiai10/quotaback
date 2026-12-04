@@ -80,7 +80,7 @@ final class CredentialsTests: XCTestCase {
         XCTAssertEqual(cfg.accounts.map(\.id), ["claude:personal@example.com", "claude:work@example.com"])
 
         var explicit = cfg
-        explicit.sources = [extra]
+        explicit.extras["sources"] = try sourcesJSON([extra])
         XCTAssertEqual(explicit.effectiveSources(discovered: [.defaultKeychain]), [extra], "no discovery when sources is set")
     }
 
@@ -105,14 +105,23 @@ final class AppConfigTests: XCTestCase {
         XCTAssertFalse(new.needsRefetch(comparedTo: base))
     }
 
-    func testSourceOrAccountChangeNeedsRefetch() {
+    func testSourceOrAccountChangeNeedsRefetch() throws {
         var sources = base
-        sources.sources = [CredentialSource(credentialsPath: "~/.claude-work/.credentials.json")]
+        sources.extras["sources"] = try sourcesJSON([CredentialSource(credentialsPath: "~/.claude-work/.credentials.json")])
         XCTAssertTrue(sources.needsRefetch(comparedTo: base))
 
         var account = base
         account.accounts.append(AccountConfig(email: "x@example.com", label: "X"))
         XCTAssertTrue(account.needsRefetch(comparedTo: base))
+
+        var legacy = base
+        legacy.accounts[0].extras["keychainService"] = .string("Claude Code-credentials")
+        XCTAssertTrue(legacy.needsRefetch(comparedTo: base))
+
+        var display = base
+        display.language = "ja"
+        display.accounts[0].emoji = "🏈"
+        XCTAssertFalse(display.needsRefetch(comparedTo: base))
     }
 
     func testAddingAccountsAppendsOnlyMissingKnownOwners() throws {
@@ -180,6 +189,63 @@ final class AppConfigTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(AppConfig.self, from: data), updated)
     }
 
+    /// A v0.1.0-style config reads the same accounts and Claude locations, and a rewrite keeps every key (#46)
+    func testV010ConfigReadsTheSameAndSurvivesRewrite() throws {
+        let url = try tempDirectory().appendingPathComponent("config.json")
+        let json = """
+        {"refreshSeconds": 300, "language": "ja", "accounts": [
+          {"label": "P", "name": "p@example.com", "keychainService": "Claude Code-credentials"},
+          {"emoji": "💼", "email": "w@example.com", "credentialsPath": "~/.claude-work/.credentials.json", "note": 1}
+        ]}
+        """
+        try Data(json.utf8).write(to: url)
+        guard case .success(let cfg) = AppConfig.read(from: url) else { return XCTFail() }
+        XCTAssertEqual(cfg.accounts.map(\.id), ["claude:p@example.com", "claude:w@example.com"])
+        XCTAssertEqual(cfg.effectiveSources(discovered: []),
+                       [CredentialSource(keychainService: "Claude Code-credentials"),
+                        CredentialSource(credentialsPath: "~/.claude-work/.credentials.json")])
+
+        let new = try XCTUnwrap(AppConfig.registerAccounts([AccountKey(provider: "codex", account: "c@example.com")], at: url))
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        XCTAssertEqual(object["refreshSeconds"] as? Int, 300, "unknown keys are kept")
+        let accounts = try XCTUnwrap(object["accounts"] as? [[String: Any]])
+        XCTAssertEqual(accounts[0]["email"] as? String, "p@example.com")
+        XCTAssertNil(accounts[0]["name"], "the legacy key is written as email")
+        XCTAssertEqual(accounts[0]["keychainService"] as? String, "Claude Code-credentials")
+        XCTAssertEqual(accounts[1]["credentialsPath"] as? String, "~/.claude-work/.credentials.json")
+        XCTAssertEqual(accounts[1]["note"] as? Int, 1)
+        XCTAssertEqual(accounts.compactMap { $0["provider"] as? String }, ["claude", "claude", "codex"])
+        guard case .success(let reread) = AppConfig.read(from: url) else { return XCTFail() }
+        XCTAssertEqual(reread, new)
+        XCTAssertEqual(reread.effectiveSources(discovered: []), cfg.effectiveSources(discovered: []))
+    }
+
+    /// `sources` wins over legacy fields and discovery, and survives a rewrite (#46)
+    func testSourcesAreKeptAndTakePriority() throws {
+        let url = try tempDirectory().appendingPathComponent("config.json")
+        let json = """
+        {"sources": [{"credentialsPath": "~/.claude-work/.credentials.json", "email": "w@example.com"}],
+         "accounts": [{"email": "p@example.com", "keychainService": "Claude Code-credentials"}]}
+        """
+        try Data(json.utf8).write(to: url)
+        guard case .success(let cfg) = AppConfig.read(from: url) else { return XCTFail() }
+        let expected = [CredentialSource(credentialsPath: "~/.claude-work/.credentials.json", email: "w@example.com")]
+        XCTAssertEqual(cfg.effectiveSources(discovered: [.defaultKeychain]), expected)
+
+        _ = try XCTUnwrap(AppConfig.registerAccounts([AccountKey(provider: "claude", account: "w@example.com")], at: url))
+        guard case .success(let reread) = AppConfig.read(from: url) else { return XCTFail() }
+        XCTAssertEqual(reread.effectiveSources(discovered: [.defaultKeychain]), expected)
+    }
+
+    /// A malformed Claude setting is rejected like broken JSON, so the previous config stays in use (#46)
+    func testReadFailsOnMalformedClaudeSettings() throws {
+        let url = try tempDirectory().appendingPathComponent("config.json")
+        try Data(#"{"sources": "oops", "accounts": []}"#.utf8).write(to: url)
+        guard case .failure = AppConfig.read(from: url) else { return XCTFail("malformed sources must fail") }
+        try Data(#"{"accounts": [{"email": "p@example.com", "keychainService": 1}]}"#.utf8).write(to: url)
+        guard case .failure = AppConfig.read(from: url) else { return XCTFail("malformed legacy field must fail") }
+    }
+
     func testReadFailsOnBrokenJSONInsteadOfFallingBack() throws {
         let url = try tempDirectory().appendingPathComponent("config.json")
         try Data(#"{"refreshSeconds": 300, "accounts": [{"label": "🏠", "name": "p@example.com"#.utf8).write(to: url)
@@ -189,4 +255,9 @@ final class AppConfigTests: XCTestCase {
         guard case .success(let cfg) = AppConfig.read(from: url) else { return XCTFail() }
         XCTAssertEqual(cfg.accounts.first?.label, "🏠")
     }
+}
+
+/// `sources` as it would appear in config.json
+func sourcesJSON(_ sources: [CredentialSource]) throws -> JSONValue {
+    try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(sources))
 }

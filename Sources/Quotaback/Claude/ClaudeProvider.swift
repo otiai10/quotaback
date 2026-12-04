@@ -14,6 +14,12 @@ struct ClaudeProvider: UsageProvider {
         shellCommand: { "claude auth login --email \(LoginCommand.quote($0))" },
         acceptsCode: true)
 
+    /// Throws if `sources` or an account's legacy fields can't be read (same as when they were typed fields)
+    func validate(config: AppConfig) throws {
+        _ = try config.claudeSources()
+        for account in config.accounts { _ = try account.legacyCredentialSource() }
+    }
+
     func targets(config: AppConfig) -> [PollTarget] {
         let files = RawResponseFiles()
         return config.effectiveSources(discovered: CredentialSource.discover()).map { source in
@@ -40,18 +46,6 @@ struct ClaudeProvider: UsageProvider {
         return FetchedUsage(windows: try UsageClient.parse(data),
                             credentialFingerprint: CredentialSource.fingerprint(token),
                             raw: data)
-    }
-
-    /// Decides the reset cadence from a stored window key (`limits[].kind[/scope]`).
-    /// The old `state.json` import also passes the legacy top-level keys (`five_hour` / `seven_day*` /
-    /// `extra_usage`), which responses no longer provide, so they are mapped to their kinds here.
-    static func cadence(forWindowKey key: String) -> Cadence {
-        switch key {
-        case "five_hour": return cadence(forKind: "session")
-        case "extra_usage": return cadence(forKind: "spend")
-        case _ where key.hasPrefix("seven_day"): return cadence(forKind: "weekly_all")
-        default: return cadence(forKind: key.split(separator: "/").first.map(String.init) ?? key)
-        }
     }
 
     /// Decides the reset cadence from `limits[].kind`

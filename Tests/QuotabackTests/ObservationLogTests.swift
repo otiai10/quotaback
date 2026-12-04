@@ -103,29 +103,4 @@ final class ObservationLogTests: XCTestCase {
         let text = try String(contentsOf: reloaded.historyURL, encoding: .utf8)
         XCTAssertEqual(text.split(separator: "\n").count, 1, "the file is pruned too")
     }
-
-    func testImportsLegacyStateJSON() throws {
-        let dir = try tempDirectory()
-        let json = """
-        {"W@Example.com": {"fetchedAt": "2026-10-01T02:00:00Z",
-          "windows": [{"key": "weekly_scoped/Fable", "title": "Current week (Fable)", "utilization": 19,
-                       "resetsAt": "2026-10-06T02:00:00Z", "isLimit": true}]}}
-        """
-        try Data(json.utf8).write(to: dir.appendingPathComponent("state.json"))
-
-        let log = ObservationLog.load(directory: dir)
-
-        let b = try XCTUnwrap(log.latest[w])
-        XCTAssertEqual(b.windows.first?.percent, 19)
-        XCTAssertEqual(b.windows.first?.cadence, .fixed(7 * day))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: log.latestURL.path))
-    }
-
-    /// state.json from before `limits` was parsed holds the legacy top-level keys; they still map to a cadence
-    func testLegacyStateKeysKeepTheirCadence() {
-        XCTAssertEqual(ClaudeProvider.cadence(forWindowKey: "five_hour"), .rolling(5 * 3600))
-        XCTAssertEqual(ClaudeProvider.cadence(forWindowKey: "seven_day"), .fixed(7 * day))
-        XCTAssertEqual(ClaudeProvider.cadence(forWindowKey: "seven_day_opus"), .fixed(7 * day))
-        XCTAssertEqual(ClaudeProvider.cadence(forWindowKey: "extra_usage"), .monthly)
-    }
 }
