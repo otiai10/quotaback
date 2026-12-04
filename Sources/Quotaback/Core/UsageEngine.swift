@@ -27,7 +27,7 @@ actor UsageEngine {
     /// Whichever of the owner info and the credentials `/login` writes first, both should be in place by then
     static let conflictSettle: TimeInterval = 30
     /// How long after an observation a logged-in account's value still counts as current (exact)
-    static let freshness: TimeInterval = PollSchedule.regular + PollSchedule.slack
+    static let freshness = Projection.freshness
     /// Target → the owner last checked and the mtime of its source (for switch detection)
     private var knownOwner: [String: String?] = [:]
     private var knownStamp: [String: Date?] = [:]
@@ -222,30 +222,9 @@ actor UsageEngine {
 
     // MARK: - Views
 
-    /// Menu bar text when there is neither emoji nor label: the first letter of the email, or "?" if the owner is unknown
-    static func defaultLabel(for key: AccountKey) -> String {
-        guard !key.account.hasPrefix("?"), let c = key.account.first else { return "?" }
-        return String(c).uppercased()
-    }
-
-    /// The part of the email before @ (the whole string if there is no @)
-    static func localPart(_ email: String) -> String {
-        guard let at = email.firstIndex(of: "@"), at != email.startIndex else { return email }
-        return String(email[..<at])
-    }
-
     /// For the Analytics window: cycle summaries and the current cycle of logged-in accounts (`views` from `accountViews`)
     func analytics(views: [AccountView], now: Date = Date()) -> AnalyticsInput {
-        AnalyticsInput(
-            cycles: log.cycles,
-            titles: Dictionary(views.map { ($0.key, $0.title) }, uniquingKeysWith: { a, _ in a }),
-            // Accounts not logged in too: their lines stop at the last observation (faded, no projection)
-            live: views.flatMap { v in
-                v.windows.map { AnalyticsInput.LiveWindow(account: v.key, estimate: $0,
-                                                          points: log.points(account: v.key, window: $0.window),
-                                                          isLive: v.isLive) }
-            },
-            now: now)
+        Projection.analytics(views: views, log: log, now: now)
     }
 
     /// Accounts observed so far (used to add them to config.json)
@@ -259,92 +238,11 @@ actor UsageEngine {
 
     /// For display: configured accounts (in order) + accounts found through observations or errors
     func accountViews(config: [AccountConfig], now: Date = Date()) -> [AccountView] {
-        let live = Set(liveByTarget.values)
-        var errors: [AccountKey: String] = [:]
-        for (key, msg) in errorByTarget.values { errors[key] = msg }
+        var status = Projection.Status(live: Set(liveByTarget.values))
+        for (key, msg) in errorByTarget.values { status.errors[key] = msg }
         // A pause that has already expired disappears on its own rather than lingering until the next tick
-        var paused: [AccountKey: Date] = [:]
-        for (key, until) in pausedByTarget.values where until > now { paused[key] = until }
-        var mismatch: [AccountKey: AccountKey] = [:]
-        for (key, other) in mismatchByTarget.values { mismatch[key] = other }
-
-        var keys = config.map(\.key)
-        let extra = Set(log.latest.keys).union(errors.keys).union(paused.keys).subtracting(keys).sorted()
-        keys += extra
-
-        // Without a label, the panel header is the part before @, or the full address if it collides with another email
-        let localParts = Dictionary(grouping: Set(keys.map(\.account)), by: Self.localPart)
-
-        func title(_ key: AccountKey) -> String {
-            let cfg = config.first { $0.key == key }
-            let local = Self.localPart(key.account)
-            let name = (localParts[local]?.count ?? 0) > 1 ? key.account : local
-            return [cfg?.emoji, cfg?.label ?? name].compactMap { $0 }.joined(separator: " ")
-        }
-
-        return keys.map { key in
-            let cfg = config.first { $0.key == key }
-            let batch = log.latest[key]
-            let isLive = live.contains(key)
-            // Even when logged in, an old value (e.g. a past record read from logs) excludes later usage, so it is a lower bound
-            let isFresh = isLive && batch.map { now.timeIntervalSince($0.observedAt) <= Self.freshness } ?? false
-            let windows = (batch?.windows ?? []).map { w in
-                Estimator.estimate(w, observedAt: batch!.observedAt, isLive: isFresh,
-                                   history: log.points(account: key, window: w), now: now)
-            }
-            return AccountView(key: key,
-                               label: cfg?.emoji ?? cfg?.label ?? Self.defaultLabel(for: key),
-                               title: title(key),
-                               isLive: isLive,
-                               observedAt: batch?.observedAt,
-                               source: batch?.source,
-                               error: errors[key],
-                               windows: windows,
-                               pausedUntil: paused[key],
-                               credentialsOf: mismatch[key].map(title))
-        }
-    }
-}
-
-struct AccountView: Identifiable, Hashable {
-    let key: AccountKey
-    let label: String   // For the menu bar
-    let title: String   // Panel header: emoji + label (or the part of the email before @ without a label)
-    let isLive: Bool
-    let observedAt: Date?
-    let source: String?
-    let error: String?
-    let windows: [WindowEstimate]
-    /// Set while the gate is holding back after a 429: the windows above are the last value, the login dot turns orange
-    var pausedUntil: Date? = nil
-    /// Set while fetching is skipped because the credentials seem to be this other account's (its panel title).
-    /// The login mark shows a violet ring; the reason and the fix are in the tooltip (#29)
-    var credentialsOf: String? = nil
-
-    var id: String { key.id }
-
-    var providerName: String {
-        Providers.named(key.provider)?.name ?? key.provider.capitalized
-    }
-
-    /// Representative window: the fullest usage-limit window (the menu bar % is this window's value).
-    /// On a tie, the one resetting later (the slower one to recover is the binding constraint)
-    var representative: WindowEstimate? {
-        windows.filter(\.window.isLimit).max { a, b in
-            if a.lowerBound != b.lowerBound { return a.lowerBound < b.lowerBound }
-            return (a.window.resetsAt ?? .distantPast) < (b.window.resetsAt ?? .distantPast)
-        }
-    }
-
-    /// For the menu bar: the maximum lower bound among usage-limit windows
-    var peak: Double? { representative?.lowerBound }
-
-    var menuBarText: String {
-        if let p = peak {
-            let v = "\(Int(p.rounded()))%"
-            if case .exact = representative?.value { return "\(label) \(v)" }
-            return "\(label) ≥\(v)"
-        }
-        return error != nil ? "\(label) !" : "\(label) –"
+        for (key, until) in pausedByTarget.values where until > now { status.paused[key] = until }
+        for (key, other) in mismatchByTarget.values { status.credentialsOf[key] = other }
+        return Projection.accountViews(config: config, log: log, status: status, now: now)
     }
 }

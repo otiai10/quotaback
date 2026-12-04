@@ -19,7 +19,7 @@ struct AnalyticsInput {
     var now = Date()
 
     func title(_ account: AccountKey) -> String {
-        titles[account] ?? UsageEngine.localPart(account.account)
+        titles[account] ?? Projection.localPart(account.account)
     }
 }
 

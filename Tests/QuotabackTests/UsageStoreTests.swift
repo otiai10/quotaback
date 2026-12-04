@@ -170,7 +170,6 @@ final class UsageStoreTests: XCTestCase {
         slots = [p, c]
         let store = makeStore()
         await settle(store)
-        await store.checkSwitch(); await settle(store)   // the first look at each owner counts as a switch
         let before = (p.fetches, c.fetches)
 
         advance(60)
@@ -190,9 +189,12 @@ final class UsageStoreTests: XCTestCase {
         slots = [p, c]
         let store = makeStore()
         await settle(store)
-        await store.checkSwitch(); await settle(store)
         let before = (p.fetches, c.fetches)
-        sleeps.requested = []
+
+        // The start fetch already noted each owner and stamp, so a check with nothing changed fetches nothing
+        await store.checkSwitch(); await settle(store)
+        XCTAssertEqual(p.fetches, before.0)
+        XCTAssertEqual(c.fetches, before.1)
 
         p.stamp = t0 + 10   // .claude.json rewritten, same owner
         await store.checkSwitch(); await settle(store)
