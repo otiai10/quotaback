@@ -33,7 +33,8 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
   - `Observation.swift` `AccountKey`（`provider:account`）、`Cadence`（fixed / monthly / rolling / unknown）、`WindowObservation`、`ObservationBatch`、`CycleSummary`（閉じた周期の要約）
   - `ObservationLog.swift` `latest.json`（最新バッチ、毎回上書き）と `observations.jsonl`（値が変わったときだけ追記、35日で間引き）と `cycles.jsonl`（閉じた周期ごとに1行、間引かない。`summarizeClosedCycles` / `rebuildCycles`）。開発中だけあった旧 `state.json` の取り込みは、リリース版の利用者が持っていないので削除した（#46）
   - `Estimator.swift` 観測 + 今の時刻 → `WindowEstimate`（exact / atLeast / reset、known / projected / unknown、100% 到達見込み）。純粋関数
-  - `UsageEngine.swift` actor。観測→記録、ログイン切り替え検知、取り違え防止。表示用の値は今の状態（ログイン中・エラー・休止・紫の輪）を `Projection.Status` にまとめて `Projection` に渡すだけ。UI と `--once` の両方がこれを使う
+  - `UsageEngine.swift` actor。取得 → 判定 → 記録の適用とログイン切り替え検知。取得の後は await を挟まずに、判定（`Attribution`）・取り消し・記録・生レスポンスの確定・パネル用の状態（`TargetStates`）の更新を 1 区間で行う（途中の状態を読ませない）。表示用の値は `TargetStates.status` を `Projection` に渡すだけ。UI と `--once` の両方がこれを使う
+  - `Attribution.swift` 取り違え防止の判定（`Attribution`。I/O を持たない値で、指紋の割り当て・衝突・見送りの記憶を持ち、取得結果に対して「持ち主が変わった / 別アカウントのリセット時刻 / 別アカウントの認証情報 / 記録（必要なら取り消し付き）」を返す。取得前の「送らない」判定 `skipWithoutSending` も）と、置き場所ごとのログイン中・エラー・休止・紫の輪（`TargetStates`）。#51
   - `Projection.swift` 表示の値を作る純粋関数（`accountViews` / `analytics`、表示名の整形 `localPart`、確定値とみなす期間 `freshness`）。保存された観測・今の時刻・`Status` だけから作る（#50）。`AccountView.swift` は表示用の型
   - `Provider.swift` `UsageProvider` プロトコル（観測の対象 `targets` に加えて、識別子 `id`・表示名 `name`・ロゴの SVG パス `logoPath`・ログインの仕方 `login`（`LoginCommand`）。プロバイダごとに違う事実はここに置き、画面側は `Providers.named(key.provider)` で引く。#44）と `PollTarget`（owner / ownerStamp / fetch のクロージャ）
   - `PollSchedule.swift` 取得間隔の定数と、最新の観測から次の取得までの間隔を決める純粋関数（「取得のタイミング」）

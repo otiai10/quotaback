@@ -3,29 +3,12 @@ import Foundation
 /// Core of observing, recording and estimating. Used by both the UI (UsageStore) and `--once`.
 actor UsageEngine {
     private(set) var log: ObservationLog
-    /// Target → the account last observed (= currently logged in)
-    private var liveByTarget: [String: AccountKey] = [:]
-    /// Target → the last failure (the owner at that time and the message)
-    private var errorByTarget: [String: (AccountKey, String)] = [:]
-    /// Targets the gate is holding back after a 429 (shown as an orange dot with the last value, not as an error)
-    private var pausedByTarget: [String: (AccountKey, Date)] = [:]
-    /// Credential hash → the account it was last assigned to (in memory only)
-    private var fingerprintOwner: [String: AccountKey] = [:]
-    /// Hash that conflicts with its assignment → the newly claimed owner and when it was first seen
-    private var conflicts: [String: (owner: AccountKey, since: Date)] = [:]
-    /// Account → hash of the credentials its latest batch came from, and when that hash was first recorded
-    /// for it (to retract the whole run of a mix-up)
-    private var latestFingerprint: [AccountKey: (fp: String, since: Date)] = [:]
-    /// Target → a skip because the reset time is another account's: the credentials sent and the owner then.
-    /// Until either changes the answer can't change, so no request is sent (#32). Memory only
-    private var standingSkip: [String: (fp: String, owner: String?, other: AccountKey)] = [:]
-    /// Target → skipped because the credentials seem to be another account's: the owner then and that account.
-    /// Shown as a violet ring on the login mark (#29), not as "not logged in"
-    private var mismatchByTarget: [String: (owner: AccountKey, other: AccountKey)] = [:]
+    /// Whose observation a fetch is (mix-up prevention). Memory only
+    private var attribution = Attribution()
+    /// Logged in / error / pause / suspected mix-up per target, for what the panel shows. Memory only
+    private var states = TargetStates()
 
-    /// How long a conflict must persist before it counts as a real owner change.
-    /// Whichever of the owner info and the credentials `/login` writes first, both should be in place by then
-    static let conflictSettle: TimeInterval = 30
+    static let conflictSettle = Attribution.conflictSettle
     /// Target → the owner last checked and the mtime of its source (for switch detection)
     private var knownOwner: [String: String?] = [:]
     private var knownStamp: [String: Date?] = [:]
@@ -80,123 +63,66 @@ actor UsageEngine {
         knownOwner[t.id] = before
         let key = AccountKey(provider: t.provider, account: before ?? "?\(t.description)")
 
-        // Kept across gate pauses; replaced by whatever the next real fetch says
-        if let s = standingSkip[t.id], s.owner == before, let fp = t.credentialFingerprint?(), fp == s.fp {
-            liveByTarget[t.id] = nil
-            mismatchByTarget[t.id] = (key, s.other)
-            return Report(target: t, owner: before, outcome: .skipped(L10n.resetMatchesOtherNotSent(s.other.account)))
+        // Kept across gate pauses; replaced by whatever the next real fetch says (#32)
+        if let other = attribution.skipWithoutSending(target: t.id, owner: before, fingerprint: { t.credentialFingerprint?() }) {
+            states.suspected(t.id, key, credentialsOf: other)
+            return Report(target: t, owner: before, outcome: .skipped(L10n.resetMatchesOtherNotSent(other.account)))
         }
 
+        let fetched: FetchedUsage
         do {
-            let fetched = try await t.fetch()
-            standingSkip[t.id] = nil
+            fetched = try await t.fetch()
+        } catch UsageError.deferred(let until, let limited) {
+            states.deferred(t.id, key, pausedUntil: limited ? until : nil)
+            return Report(target: t, owner: before, outcome: .unchanged(L10n.usageDeferred(until, rateLimited: limited)))
+        } catch UsageError.rateLimited(let until, let retryAfter) {
+            // The server said 429. Logged once here; the panel just shows the pause with the last value
+            states.rateLimited(t.id, key, until: until)
+            return Report(target: t, owner: before, outcome: .unchanged(L10n.rateLimited(until, retryAfter: retryAfter)))
+        } catch UsageError.noObservation(let message) {
+            // Logged in but no new value. The previous observation is stale, so it shows as a lower bound
+            states.noObservation(t.id, key)
+            return Report(target: t, owner: before, outcome: .unchanged(message))
+        } catch {
+            attribution.failed(target: t.id)
+            states.failed(t.id, key, error.localizedDescription)
+            return Report(target: t, owner: before, outcome: .failed(error.localizedDescription))
+        }
 
-            // Avoid mix-ups during a login switch (the owner info and the credentials are updated separately)
-            let after = t.owner()
-            guard after == before else {
-                knownOwner[t.id] = after
-                liveByTarget[t.id] = nil
-                mismatchByTarget[t.id] = nil
-                return Report(target: t, owner: before, outcome: .skipped(L10n.ownerChanged(before ?? "?", after ?? "?")))
+        // From here to the end there is no suspension point: the verdict, the retraction, the record, the raw
+        // response and the panel state change together, so nothing can read a state in between (#51)
+        let after = t.owner()
+        let at = now()
+        let observedAt = fetched.asOf ?? at
+        let verdict = attribution.fetched(target: t.id, account: key, ownerBefore: before, ownerAfter: after,
+                                          fingerprint: fetched.credentialFingerprint, windows: fetched.windows,
+                                          observedAt: observedAt, at: at, latest: log.latest)
+        switch verdict {
+        case .ownerChanged(let after):
+            // Mid-switch: the owner info and the credentials are updated separately
+            knownOwner[t.id] = after
+            states.ownerChanged(t.id)
+            return Report(target: t, owner: before, outcome: .skipped(L10n.ownerChanged(before ?? "?", after ?? "?")))
+        case .resetMatchesOther(let other):
+            states.suspected(t.id, key, credentialsOf: other)
+            return Report(target: t, owner: before, outcome: .skipped(L10n.resetMatchesOther(other.account)))
+        case .credentialsOf(let previous):
+            states.suspected(t.id, key, credentialsOf: previous)
+            return Report(target: t, owner: before, outcome: .skipped(L10n.tokenBelongsTo(previous.account)))
+        case .record(let retract):
+            if let r = retract {
+                // What was recorded for the previous owner with these credentials was actually this account's
+                log.retract(of: r.account, from: r.from)
+                t.rawResponses?.discard(account: r.account.account)
             }
-            let at = now()
-            let observedAt = fetched.asOf ?? at
-            if let fp = fetched.credentialFingerprint {
-                // Credentials not yet tied to anyone (e.g. refreshed since last seen): if the weekly reset time is
-                // another account's rather than this one's, they are probably still that account's. Not tied on skip
-                if fingerprintOwner[fp] == nil, let other = foreignCycleOwner(fetched.windows, for: key, now: at) {
-                    liveByTarget[t.id] = nil
-                    standingSkip[t.id] = (fp, before, other)
-                    mismatchByTarget[t.id] = (key, other)
-                    return Report(target: t, owner: before, outcome: .skipped(L10n.resetMatchesOther(other.account)))
-                }
-                if let prev = fingerprintOwner[fp], prev != key {
-                    // The same credentials now claim a different owner. This may be mid-switch, so skip for now;
-                    // if the pairing persists, accept the new owner (independent of write order)
-                    guard let c = conflicts[fp], c.owner == key,
-                          at.timeIntervalSince(c.since) >= Self.conflictSettle else {
-                        if conflicts[fp]?.owner != key { conflicts[fp] = (key, at) }
-                        liveByTarget[t.id] = nil
-                        mismatchByTarget[t.id] = (key, prev)
-                        return Report(target: t, owner: before,
-                                      outcome: .skipped(L10n.tokenBelongsTo(prev.account)))
-                    }
-                    // What was recorded for the previous owner with these credentials was actually this account's → retract it all
-                    if let l = latestFingerprint[prev], l.fp == fp {
-                        log.retract(of: prev, from: l.since)
-                        t.rawResponses?.discard(account: prev.account)
-                        latestFingerprint[prev] = nil
-                    }
-                    conflicts[fp] = nil
-                }
-                fingerprintOwner[fp] = key
-                if latestFingerprint[key]?.fp != fp { latestFingerprint[key] = (fp, observedAt) }
-            }
-
             let batch = ObservationBatch(account: key, observedAt: observedAt, source: t.description,
                                          windows: fetched.windows)
             log.record(batch)
             // Only now is it known whose response this is (an unknown owner gets no account-named copy)
             if let raw = fetched.raw, !key.account.hasPrefix("?") { t.rawResponses?.confirm(raw, account: key.account) }
-            liveByTarget[t.id] = key
-            errorByTarget[t.id] = nil
-            pausedByTarget[t.id] = nil
-            mismatchByTarget[t.id] = nil
+            states.recorded(t.id, key)
             return Report(target: t, owner: before, outcome: .recorded(batch))
-        } catch UsageError.deferred(let until, let limited) {
-            // Waiting is not an auth failure: the state is kept only while the confirmed owner is the same
-            if liveByTarget[t.id] != key { liveByTarget[t.id] = nil }
-            if errorByTarget[t.id]?.0 != key { errorByTarget[t.id] = nil }
-            if mismatchByTarget[t.id]?.owner != key { mismatchByTarget[t.id] = nil }
-            if limited { pause(t, key, until) }
-            return Report(target: t, owner: before, outcome: .unchanged(L10n.usageDeferred(until, rateLimited: limited)))
-        } catch UsageError.rateLimited(let until, let retryAfter) {
-            // The server said 429. Logged once here; the panel just shows the pause with the last value
-            if liveByTarget[t.id] != key { liveByTarget[t.id] = nil }
-            if mismatchByTarget[t.id]?.owner != key { mismatchByTarget[t.id] = nil }
-            pause(t, key, until)
-            return Report(target: t, owner: before, outcome: .unchanged(L10n.rateLimited(until, retryAfter: retryAfter)))
-        } catch UsageError.noObservation(let message) {
-            // Logged in but no new value. The previous observation is stale, so it shows as a lower bound
-            liveByTarget[t.id] = key
-            errorByTarget[t.id] = nil
-            pausedByTarget[t.id] = nil
-            mismatchByTarget[t.id] = nil
-            return Report(target: t, owner: before, outcome: .unchanged(message))
-        } catch {
-            standingSkip[t.id] = nil
-            liveByTarget[t.id] = nil
-            mismatchByTarget[t.id] = nil
-            errorByTarget[t.id] = (key, error.localizedDescription)
-            pausedByTarget[t.id] = nil
-            return Report(target: t, owner: before, outcome: .failed(error.localizedDescription))
         }
-    }
-
-    /// A pause supersedes any earlier error for the target: the last value is shown with a quiet note instead
-    private func pause(_ t: PollTarget, _ key: AccountKey, _ until: Date) {
-        errorByTarget[t.id] = nil
-        pausedByTarget[t.id] = (key, until)
-    }
-
-    /// Another account (same provider) whose next weekly reset the fetched windows share to the minute,
-    /// while it differs from this account's own expected reset (projected over the cadence once passed).
-    /// Windows this account has never observed are no evidence either way
-    private func foreignCycleOwner(_ windows: [WindowObservation], for key: AccountKey, now: Date) -> AccountKey? {
-        func expectedReset(_ account: AccountKey, _ w: WindowObservation) -> Date? {
-            log.latest[account]?.windows.first { $0.key == w.key }.flatMap { Estimator.nextReset($0, now: now).date }
-        }
-        let others = log.latest.keys
-            .filter { $0.provider == key.provider && $0 != key && !$0.account.hasPrefix("?") }
-            .sorted()
-        for w in windows {
-            guard case .fixed = w.cadence, let r = w.resetsAt,
-                  let mine = expectedReset(key, w), !ObservationLog.sameCycle(r, mine) else { continue }
-            if let other = others.first(where: { o in
-                expectedReset(o, w).map { ObservationLog.sameCycle(r, $0) } ?? false
-            }) { return other }
-        }
-        return nil
     }
 
     /// Targets whose source mtime changed and whose owner changed (= the login was switched)
@@ -209,8 +135,8 @@ actor UsageEngine {
             defer { knownOwner[t.id] = owner }
             guard let known = knownOwner[t.id] else { return true }
             if known != owner {
-                standingSkip[t.id] = nil
-                mismatchByTarget[t.id] = nil
+                attribution.ownerSwitched(target: t.id)
+                states.ownerSwitched(t.id)
                 ActivityLog.write("switch \(t.description) \(known ?? "?") → \(owner ?? "?")")
                 return true
             }
@@ -236,11 +162,6 @@ actor UsageEngine {
 
     /// For display: configured accounts (in order) + accounts found through observations or errors
     func accountViews(config: [AccountConfig], now: Date = Date()) -> [AccountView] {
-        var status = Projection.Status(live: Set(liveByTarget.values))
-        for (key, msg) in errorByTarget.values { status.errors[key] = msg }
-        // A pause that has already expired disappears on its own rather than lingering until the next tick
-        for (key, until) in pausedByTarget.values where until > now { status.paused[key] = until }
-        for (key, other) in mismatchByTarget.values { status.credentialsOf[key] = other }
-        return Projection.accountViews(config: config, log: log, status: status, now: now)
+        Projection.accountViews(config: config, log: log, status: states.status(now: now), now: now)
     }
 }
