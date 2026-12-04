@@ -2,56 +2,6 @@
  "version": 1,
  "notices": [
   {
-   "id": 1,
-   "tab": "types",
-   "targets": [
-    "AccountLogin",
-    "BrowserLogin",
-    "ProviderIcon",
-    "AccountView"
-   ],
-   "fact": "ログインのさせ方、表示名、ロゴは UsageProvider に入っていない。使う側が key.provider の値で分岐している",
-   "places": [
-    {
-     "file": "Sources/Quotaback/AccountLogin.swift",
-     "lines": [
-      42,
-      54
-     ]
-    },
-    {
-     "file": "Sources/Quotaback/BrowserLogin.swift",
-     "lines": [
-      57
-     ]
-    },
-    {
-     "file": "Sources/Quotaback/ProviderIcon.swift",
-     "lines": [
-      8,
-      9
-     ]
-    }
-   ]
-  },
-  {
-   "id": 2,
-   "tab": "types",
-   "targets": [
-    "AccountLogin"
-   ],
-   "fact": "clientName と executable は、Claude でなければ Codex として扱う",
-   "places": [
-    {
-     "file": "Sources/Quotaback/AccountLogin.swift",
-     "lines": [
-      50,
-      62
-     ]
-    }
-   ]
-  },
-  {
    "id": 3,
    "tab": "data",
    "targets": [
