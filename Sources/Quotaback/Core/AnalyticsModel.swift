@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the Analytics window shows, taken from UsageEngine: past cycles and the current cycle of logged-in accounts
+/// What the Analytics window shows, built by `Projection.analytics`: past cycles and the current cycle of each shown account
 struct AnalyticsInput {
     /// A usage-limit window's current cycle. Accounts not logged in are included too, up to their last observation
     struct LiveWindow {
