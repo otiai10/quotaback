@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "notices": [
+  {
+   "id": 1,
+   "tab": "types",
+   "targets": [
+    "AccountLogin",
+    "BrowserLogin",
+    "ProviderIcon",
+    "AccountView"
+   ],
+   "fact": "ログインのさせ方、表示名、ロゴは UsageProvider に入っていない。使う側が key.provider の値で分岐している",
+   "places": [
+    {
+     "file": "Sources/Quotaback/AccountLogin.swift",
+     "lines": [
+      42,
+      54
+     ]
+    },
+    {
+     "file": "Sources/Quotaback/BrowserLogin.swift",
+     "lines": [
+      57
+     ]
+    },
+    {
+     "file": "Sources/Quotaback/ProviderIcon.swift",
+     "lines": [
+      8,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "tab": "types",
+   "targets": [
+    "AccountLogin"
+   ],
+   "fact": "clientName と executable は、Claude でなければ Codex として扱う",
+   "places": [
+    {
+     "file": "Sources/Quotaback/AccountLogin.swift",
+     "lines": [
+      50,
+      62
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "tab": "data",
+   "targets": [
+    "config",
+    "latest",
+    "history",
+    "cycle"
+   ],
+   "fact": "アプリと --once は別のプロセスで、それぞれ読み込んだ内容を持ち、同じファイルに書く。config.json は人もエディタで直す",
+   "unverified": "2 つのプロセスが同時に書いたときに、片方の内容が消えるかどうか"
+  },
+  {
+   "id": 4,
+   "tab": "data",
+   "targets": [
+    "throttle",
+    "r8",
+    "r9"
+   ],
+   "fact": "nextByAccount のキーは持ち主のメール。メールが取れないときは認証情報の置き場所の id。ほかのファイルのキーは AccountKey（provider:account）",
+   "places": [
+    {
+     "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+     "lines": [
+      18
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "tab": "data",
+   "targets": [
+    "config"
+   ],
+   "fact": "UsageStore は config.json の変更を知るために、保存先のディレクトリ全体を見張っている",
+   "unverified": "latest.json などへの書き込みでも通知が来たときの動き"
+  }
+ ]
+}
