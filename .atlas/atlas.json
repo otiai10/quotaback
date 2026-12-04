@@ -1,7 +1,7 @@
 {
  "version": 1,
  "repo": "quotaback",
- "commit": "bb0e046",
+ "commit": "4031d56",
  "scope": {
   "roots": [
    "Sources/Quotaback"
@@ -348,6 +348,17 @@
     "in": "CodexRolloutReader"
    },
    {
+    "id": "AccountView",
+    "name": "AccountView",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/AccountView.swift",
+     "lines": [
+      4
+     ]
+    }
+   },
+   {
     "id": "ActivityLog",
     "name": "ActivityLog",
     "kind": "enum",
@@ -489,6 +500,52 @@
     "in": "AnalyticsModel"
    },
    {
+    "id": "Attribution",
+    "name": "Attribution",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/Attribution.swift",
+     "lines": [
+      8
+     ]
+    }
+   },
+   {
+    "id": "Attribution.Verdict",
+    "name": "Verdict",
+    "kind": "enum",
+    "place": {
+     "file": "Sources/Quotaback/Core/Attribution.swift",
+     "lines": [
+      24
+     ]
+    },
+    "in": "Attribution"
+   },
+   {
+    "id": "Attribution.Retraction",
+    "name": "Retraction",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/Attribution.swift",
+     "lines": [
+      37
+     ]
+    },
+    "in": "Attribution"
+   },
+   {
+    "id": "TargetStates",
+    "name": "TargetStates",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/Attribution.swift",
+     "lines": [
+      115
+     ]
+    }
+   },
+   {
     "id": "WindowEstimate",
     "name": "WindowEstimate",
     "kind": "struct",
@@ -531,6 +588,28 @@
      "file": "Sources/Quotaback/Core/Estimator.swift",
      "lines": [
       47
+     ]
+    }
+   },
+   {
+    "id": "JSONValue",
+    "name": "JSONValue",
+    "kind": "enum",
+    "place": {
+     "file": "Sources/Quotaback/Core/JSONValue.swift",
+     "lines": [
+      5
+     ]
+    }
+   },
+   {
+    "id": "AnyCodingKey",
+    "name": "AnyCodingKey",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/JSONValue.swift",
+     "lines": [
+      50
      ]
     }
    },
@@ -646,6 +725,29 @@
     }
    },
    {
+    "id": "Projection",
+    "name": "Projection",
+    "kind": "enum",
+    "place": {
+     "file": "Sources/Quotaback/Core/Projection.swift",
+     "lines": [
+      6
+     ]
+    }
+   },
+   {
+    "id": "Projection.Status",
+    "name": "Status",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/Projection.swift",
+     "lines": [
+      8
+     ]
+    },
+    "in": "Projection"
+   },
+   {
     "id": "UsageProvider",
     "name": "UsageProvider",
     "kind": "protocol",
@@ -664,6 +766,17 @@
      "file": "Sources/Quotaback/Core/Provider.swift",
      "lines": [
       25
+     ]
+    }
+   },
+   {
+    "id": "LoginCommand",
+    "name": "LoginCommand",
+    "kind": "struct",
+    "place": {
+     "file": "Sources/Quotaback/Core/Provider.swift",
+     "lines": [
+      45
      ]
     }
    },
@@ -718,7 +831,7 @@
     "place": {
      "file": "Sources/Quotaback/Core/UsageEngine.swift",
      "lines": [
-      39
+      20
      ]
     },
     "in": "UsageEngine"
@@ -730,21 +843,10 @@
     "place": {
      "file": "Sources/Quotaback/Core/UsageEngine.swift",
      "lines": [
-      57
+      38
      ]
     },
     "in": "UsageEngine"
-   },
-   {
-    "id": "AccountView",
-    "name": "AccountView",
-    "kind": "struct",
-    "place": {
-     "file": "Sources/Quotaback/Core/UsageEngine.swift",
-     "lines": [
-      309
-     ]
-    }
    },
    {
     "id": "UsageError",
@@ -803,6 +905,29 @@
     }
    },
    {
+    "id": "AppConfig.CodingKeys",
+    "name": "CodingKeys",
+    "kind": "enum",
+    "place": {
+     "file": "Sources/Quotaback/Models.swift",
+     "lines": [
+      72
+     ]
+    },
+    "in": "AppConfig"
+   },
+   {
+    "id": "Poller",
+    "name": "Poller",
+    "kind": "class",
+    "place": {
+     "file": "Sources/Quotaback/Poller.swift",
+     "lines": [
+      7
+     ]
+    }
+   },
+   {
     "id": "ProviderIcon",
     "name": "ProviderIcon",
     "kind": "enum",
@@ -814,77 +939,53 @@
     }
    },
    {
+    "id": "SettingsStore",
+    "name": "SettingsStore",
+    "kind": "class",
+    "place": {
+     "file": "Sources/Quotaback/SettingsStore.swift",
+     "lines": [
+      7
+     ]
+    }
+   },
+   {
+    "id": "SettingsStore.Change",
+    "name": "Change",
+    "kind": "enum",
+    "place": {
+     "file": "Sources/Quotaback/SettingsStore.swift",
+     "lines": [
+      8
+     ]
+    },
+    "in": "SettingsStore"
+   },
+   {
     "id": "UsageStore",
     "name": "UsageStore",
     "kind": "class",
     "place": {
      "file": "Sources/Quotaback/UsageStore.swift",
      "lines": [
-      6
+      7
      ]
     }
    },
    {
-    "id": "LoginCommand",
-    "name": "LoginCommand",
+    "id": "UsageStore.Dependencies",
+    "name": "Dependencies",
     "kind": "struct",
     "place": {
-     "file": "Sources/Quotaback/Core/Provider.swift",
+     "file": "Sources/Quotaback/UsageStore.swift",
      "lines": [
-      45
-     ]
-    }
-   },
-   {
-    "id": "JSONValue",
-    "name": "JSONValue",
-    "kind": "enum",
-    "place": {
-     "file": "Sources/Quotaback/Core/JSONValue.swift",
-     "lines": [
-      5
-     ]
-    }
-   },
-   {
-    "id": "AnyCodingKey",
-    "name": "AnyCodingKey",
-    "kind": "struct",
-    "place": {
-     "file": "Sources/Quotaback/Core/JSONValue.swift",
-     "lines": [
-      50
-     ]
-    }
-   },
-   {
-    "id": "AppConfig.CodingKeys",
-    "name": "CodingKeys",
-    "kind": "enum",
-    "place": {
-     "file": "Sources/Quotaback/Models.swift",
-     "lines": [
-      72
+      22
      ]
     },
-    "in": "AppConfig"
+    "in": "UsageStore"
    }
   ],
   "refs": [
-   {
-    "id": "AccountConfig>AccountKey",
-    "from": "AccountConfig",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Models.swift",
-      "lines": [
-       24
-      ]
-     }
-    ]
-   },
    {
     "id": "AccountLogin>AccountKey",
     "from": "AccountLogin",
@@ -895,25 +996,11 @@
       "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
        6,
+       37,
        41,
        45,
        49,
        53
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountLogin>BrowserLogin",
-    "from": "AccountLogin",
-    "to": "BrowserLogin",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AccountLogin.swift",
-      "lines": [
-       11,
-       12
       ]
      }
     ]
@@ -937,135 +1024,161 @@
     ]
    },
    {
-    "id": "AccountSection>AccountLogin",
-    "from": "AccountSection",
-    "to": "AccountLogin",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       335,
-       337
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountSection>AccountView",
-    "from": "AccountSection",
-    "to": "AccountView",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       246
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountSection>BrowserLogin",
-    "from": "AccountSection",
+    "id": "AccountLogin>BrowserLogin",
+    "from": "AccountLogin",
     "to": "BrowserLogin",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/App.swift",
+      "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       249
+       11,
+       12
       ]
      }
     ]
    },
    {
-    "id": "AccountSection>L10n",
-    "from": "AccountSection",
-    "to": "L10n",
+    "id": "AccountLogin>LoginCommand",
+    "from": "AccountLogin",
+    "to": "LoginCommand",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/App.swift",
+      "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       305,
-       363,
-       365,
-       395,
-       397,
-       398
+       37
       ]
      }
     ]
    },
    {
-    "id": "AccountSection>ProviderIcon",
-    "from": "AccountSection",
-    "to": "ProviderIcon",
+    "id": "AccountLogin>Providers",
+    "from": "AccountLogin",
+    "to": "Providers",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/App.swift",
+      "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       377
+       38
       ]
      }
     ]
    },
    {
-    "id": "AccountSection>WindowRow",
-    "from": "AccountSection",
-    "to": "WindowRow",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       285,
-       289
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountView>AccountKey",
-    "from": "AccountView",
+    "id": "LoginMenuActions>AccountKey",
+    "from": "LoginMenuActions",
     "to": "AccountKey",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       310
+       69,
+       72
       ]
      }
     ]
    },
    {
-    "id": "AccountView>WindowEstimate",
-    "from": "AccountView",
-    "to": "WindowEstimate",
+    "id": "LoginMenuActions>BrowserLogin",
+    "from": "LoginMenuActions",
+    "to": "BrowserLogin",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "file": "Sources/Quotaback/AccountLogin.swift",
       "lines": [
-       317,
-       332
+       78,
+       82,
+       86
       ]
      }
     ]
    },
    {
-    "id": "ActivityLog>AppConfig",
-    "from": "ActivityLog",
-    "to": "AppConfig",
+    "id": "AnalyticsWindowController>UsageStore",
+    "from": "AnalyticsWindowController",
+    "to": "UsageStore",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/ActivityLog.swift",
+      "file": "Sources/Quotaback/AnalyticsView.swift",
       "lines": [
-       6
+       9,
+       13
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsWindowController>L10n",
+    "from": "AnalyticsWindowController",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       18,
+       25
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsWindowController>AnalyticsWindow",
+    "from": "AnalyticsWindowController",
+    "to": "AnalyticsWindow",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       33
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsWindowController>AnalyticsView",
+    "from": "AnalyticsWindowController",
+    "to": "AnalyticsView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       37
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsView>UsageStore",
+    "from": "AnalyticsView",
+    "to": "UsageStore",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       63
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsView>AnalyticsCharts",
+    "from": "AnalyticsView",
+    "to": "AnalyticsCharts",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       67
       ]
      }
     ]
@@ -1080,57 +1193,6 @@
       "file": "Sources/Quotaback/AnalyticsView.swift",
       "lines": [
        75
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsCharts>AnalyticsModel",
-    "from": "AnalyticsCharts",
-    "to": "AnalyticsModel",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       106,
-       169,
-       181,
-       215,
-       231
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsCharts>HeatCellView",
-    "from": "AnalyticsCharts",
-    "to": "HeatCellView",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       126
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsCharts>HeatLayout",
-    "from": "AnalyticsCharts",
-    "to": "HeatLayout",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       115,
-       119,
-       133,
-       134,
-       143,
-       148
       ]
      }
     ]
@@ -1163,6 +1225,57 @@
     ]
    },
    {
+    "id": "AnalyticsCharts>AnalyticsModel",
+    "from": "AnalyticsCharts",
+    "to": "AnalyticsModel",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       106,
+       169,
+       181,
+       215,
+       231
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsCharts>HeatLayout",
+    "from": "AnalyticsCharts",
+    "to": "HeatLayout",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       115,
+       119,
+       133,
+       134,
+       143,
+       148
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsCharts>HeatCellView",
+    "from": "AnalyticsCharts",
+    "to": "HeatCellView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       126
+      ]
+     }
+    ]
+   },
+   {
     "id": "AnalyticsCharts>WindowRow",
     "from": "AnalyticsCharts",
     "to": "WindowRow",
@@ -1178,252 +1291,58 @@
     ]
    },
    {
-    "id": "AnalyticsInput>AccountKey",
-    "from": "AnalyticsInput",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       7,
-       17,
-       21
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsInput>CycleSummary",
-    "from": "AnalyticsInput",
-    "to": "CycleSummary",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       15
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsInput>UsageEngine",
-    "from": "AnalyticsInput",
-    "to": "UsageEngine",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       22
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsInput>WindowEstimate",
-    "from": "AnalyticsInput",
-    "to": "WindowEstimate",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       8
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsModel>AccountKey",
-    "from": "AnalyticsModel",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       47,
-       101,
-       139
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsModel>AnalyticsInput",
-    "from": "AnalyticsModel",
-    "to": "AnalyticsInput",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       139
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsModel>CycleSummary",
-    "from": "AnalyticsModel",
-    "to": "CycleSummary",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       31,
-       57,
-       101
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsModel>PollSchedule",
-    "from": "AnalyticsModel",
-    "to": "PollSchedule",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
-      "lines": [
-       29
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsView>AnalyticsCharts",
-    "from": "AnalyticsView",
-    "to": "AnalyticsCharts",
+    "id": "HeatCellView>AnalyticsModel",
+    "from": "HeatCellView",
+    "to": "AnalyticsModel",
     "kind": "use",
     "places": [
      {
       "file": "Sources/Quotaback/AnalyticsView.swift",
       "lines": [
-       67
+       281
       ]
      }
     ]
    },
    {
-    "id": "AnalyticsView>UsageStore",
-    "from": "AnalyticsView",
+    "id": "HeatCellView>Stripes",
+    "from": "HeatCellView",
+    "to": "Stripes",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       290
+      ]
+     }
+    ]
+   },
+   {
+    "id": "HeatCellView>HeatLayout",
+    "from": "HeatCellView",
+    "to": "HeatLayout",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "lines": [
+       301
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AppDelegate>UsageStore",
+    "from": "AppDelegate",
     "to": "UsageStore",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "file": "Sources/Quotaback/App.swift",
       "lines": [
-       63
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsWindowController>AnalyticsView",
-    "from": "AnalyticsWindowController",
-    "to": "AnalyticsView",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       37
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsWindowController>AnalyticsWindow",
-    "from": "AnalyticsWindowController",
-    "to": "AnalyticsWindow",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       33
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsWindowController>L10n",
-    "from": "AnalyticsWindowController",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       18,
-       25
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AnalyticsWindowController>UsageStore",
-    "from": "AnalyticsWindowController",
-    "to": "UsageStore",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
-      "lines": [
-       9,
-       13
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AppConfig>AccountConfig",
-    "from": "AppConfig",
-    "to": "AccountConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Models.swift",
-      "lines": [
-       61,
-       142
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AppConfig>AccountKey",
-    "from": "AppConfig",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Models.swift",
-      "lines": [
-       134,
-       149
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AppConfig>CredentialSource",
-    "from": "AppConfig",
-    "to": "CredentialSource",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/Credentials.swift",
-      "lines": [
-       53,
-       54,
-       58,
-       59
+       11,
+       31
       ]
      }
     ]
@@ -1453,6 +1372,20 @@
       "file": "Sources/Quotaback/App.swift",
       "lines": [
        24
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AppDelegate>UsagePanel",
+    "from": "AppDelegate",
+    "to": "UsagePanel",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       34
       ]
      }
     ]
@@ -1491,30 +1424,241 @@
     ]
    },
    {
-    "id": "AppDelegate>UsagePanel",
-    "from": "AppDelegate",
-    "to": "UsagePanel",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       34
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AppDelegate>UsageStore",
-    "from": "AppDelegate",
+    "id": "UsagePanel>UsageStore",
+    "from": "UsagePanel",
     "to": "UsageStore",
     "kind": "use",
     "places": [
      {
       "file": "Sources/Quotaback/App.swift",
       "lines": [
-       11,
-       31
+       163
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsagePanel>AccountView",
+    "from": "UsagePanel",
+    "to": "AccountView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       168
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsagePanel>AccountSection",
+    "from": "UsagePanel",
+    "to": "AccountSection",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       190
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsagePanel>ListHeightKey",
+    "from": "UsagePanel",
+    "to": "ListHeightKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       195,
+       199
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsagePanel>L10n",
+    "from": "UsagePanel",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       210,
+       216,
+       218
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsagePanel>AppConfig",
+    "from": "UsagePanel",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       219
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountSection>AccountView",
+    "from": "AccountSection",
+    "to": "AccountView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       246
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountSection>BrowserLogin",
+    "from": "AccountSection",
+    "to": "BrowserLogin",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       249
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountSection>WindowRow",
+    "from": "AccountSection",
+    "to": "WindowRow",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       285,
+       289
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountSection>L10n",
+    "from": "AccountSection",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       305,
+       363,
+       365,
+       395,
+       397,
+       398
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountSection>AccountLogin",
+    "from": "AccountSection",
+    "to": "AccountLogin",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       335,
+       337
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountSection>ProviderIcon",
+    "from": "AccountSection",
+    "to": "ProviderIcon",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       377
+      ]
+     }
+    ]
+   },
+   {
+    "id": "WindowRow>WindowEstimate",
+    "from": "WindowRow",
+    "to": "WindowEstimate",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       420
+      ]
+     }
+    ]
+   },
+   {
+    "id": "WindowRow>WindowObservation",
+    "from": "WindowRow",
+    "to": "WindowObservation",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       422
+      ]
+     }
+    ]
+   },
+   {
+    "id": "WindowRow>UsageBar",
+    "from": "WindowRow",
+    "to": "UsageBar",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       433
+      ]
+     }
+    ]
+   },
+   {
+    "id": "WindowRow>L10n",
+    "from": "WindowRow",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/App.swift",
+      "lines": [
+       439,
+       442,
+       465,
+       477,
+       478,
+       481,
+       498
       ]
      }
     ]
@@ -1548,7 +1692,8 @@
        35,
        48,
        57,
-       60
+       60,
+       61
       ]
      }
     ]
@@ -1582,6 +1727,35 @@
     ]
    },
    {
+    "id": "ClaudeProvider>UsageProvider",
+    "from": "ClaudeProvider",
+    "to": "UsageProvider",
+    "kind": "implement",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ClaudeProvider>LoginCommand",
+    "from": "ClaudeProvider",
+    "to": "LoginCommand",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       10,
+       14
+      ]
+     }
+    ]
+   },
+   {
     "id": "ClaudeProvider>AppConfig",
     "from": "ClaudeProvider",
     "to": "AppConfig",
@@ -1592,51 +1766,6 @@
       "lines": [
        18,
        23
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ClaudeProvider>Cadence",
-    "from": "ClaudeProvider",
-    "to": "Cadence",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
-      "lines": [
-       52
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ClaudeProvider>CredentialSource",
-    "from": "ClaudeProvider",
-    "to": "CredentialSource",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
-      "lines": [
-       25,
-       38,
-       47
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ClaudeProvider>FetchedUsage",
-    "from": "ClaudeProvider",
-    "to": "FetchedUsage",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
-      "lines": [
-       44,
-       46
       ]
      }
     ]
@@ -1672,6 +1801,22 @@
     ]
    },
    {
+    "id": "ClaudeProvider>CredentialSource",
+    "from": "ClaudeProvider",
+    "to": "CredentialSource",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       25,
+       38,
+       47
+      ]
+     }
+    ]
+   },
+   {
     "id": "ClaudeProvider>UsageClient",
     "from": "ClaudeProvider",
     "to": "UsageClient",
@@ -1687,30 +1832,321 @@
     ]
    },
    {
-    "id": "ClaudeProvider>UsageProvider",
+    "id": "ClaudeProvider>FetchedUsage",
     "from": "ClaudeProvider",
-    "to": "UsageProvider",
-    "kind": "implement",
+    "to": "FetchedUsage",
+    "kind": "use",
     "places": [
      {
       "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
       "lines": [
-       4
+       44,
+       46
       ]
      }
     ]
    },
    {
-    "id": "CodexHome>CodexRolloutReader",
-    "from": "CodexHome",
-    "to": "CodexRolloutReader",
+    "id": "ClaudeProvider>Cadence",
+    "from": "ClaudeProvider",
+    "to": "Cadence",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       52
+      ]
+     }
+    ]
+   },
+   {
+    "id": "RawResponseFiles>RawResponseStore",
+    "from": "RawResponseFiles",
+    "to": "RawResponseStore",
+    "kind": "implement",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       76
+      ]
+     }
+    ]
+   },
+   {
+    "id": "RawResponseFiles>AppConfig",
+    "from": "RawResponseFiles",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
+      "lines": [
+       77
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CredentialSource>L10n",
+    "from": "CredentialSource",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "lines": [
+       23,
+       136,
+       140,
+       146
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AppConfig>CredentialSource",
+    "from": "AppConfig",
+    "to": "CredentialSource",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "lines": [
+       53,
+       54,
+       58,
+       59
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountConfig>CredentialSource",
+    "from": "AccountConfig",
+    "to": "CredentialSource",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "lines": [
+       73,
+       76,
+       78
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CredentialSource>UsageError",
+    "from": "CredentialSource",
+    "to": "UsageError",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "lines": [
+       136,
+       140,
+       146,
+       150,
+       173
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageClient>UsageRequestGate",
+    "from": "UsageClient",
+    "to": "UsageRequestGate",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageClient.swift",
+      "lines": [
+       11,
+       21
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageClient>UsageError",
+    "from": "UsageClient",
+    "to": "UsageError",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageClient.swift",
+      "lines": [
+       22,
+       25,
+       33,
+       36
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageClient>WindowObservation",
+    "from": "UsageClient",
+    "to": "WindowObservation",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageClient.swift",
+      "lines": [
+       31,
+       43,
+       60,
+       69,
+       77
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageClient>L10n",
+    "from": "UsageClient",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageClient.swift",
+      "lines": [
+       33,
+       36,
+       76
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageClient>ClaudeProvider",
+    "from": "UsageClient",
+    "to": "ClaudeProvider",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageClient.swift",
+      "lines": [
+       65,
+       79
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageRequestGate>AppConfig",
+    "from": "UsageRequestGate",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
+      "lines": [
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageRequestGate>UsageError",
+    "from": "UsageRequestGate",
+    "to": "UsageError",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
+      "lines": [
+       24,
+       27
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageRequestGate>ActivityLog",
+    "from": "UsageRequestGate",
+    "to": "ActivityLog",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
+      "lines": [
+       69
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexProvider>UsageProvider",
+    "from": "CodexProvider",
+    "to": "UsageProvider",
+    "kind": "implement",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "lines": [
+       8
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexProvider>LoginCommand",
+    "from": "CodexProvider",
+    "to": "LoginCommand",
     "kind": "use",
     "places": [
      {
       "file": "Sources/Quotaback/Codex/CodexProvider.swift",
       "lines": [
-       91,
-       106
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexProvider>PollTarget",
+    "from": "CodexProvider",
+    "to": "PollTarget",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "lines": [
+       21,
+       23
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexProvider>AppConfig",
+    "from": "CodexProvider",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "lines": [
+       21
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexProvider>CodexHome",
+    "from": "CodexProvider",
+    "to": "CodexHome",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "lines": [
+       22
       ]
      }
     ]
@@ -1726,6 +2162,21 @@
       "lines": [
        90,
        99
+      ]
+     }
+    ]
+   },
+   {
+    "id": "CodexHome>CodexRolloutReader",
+    "from": "CodexHome",
+    "to": "CodexRolloutReader",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "lines": [
+       91,
+       106
       ]
      }
     ]
@@ -1761,58 +2212,18 @@
     ]
    },
    {
-    "id": "CodexProvider>AppConfig",
-    "from": "CodexProvider",
-    "to": "AppConfig",
+    "id": "CodexRolloutReader>WindowObservation",
+    "from": "CodexRolloutReader",
+    "to": "WindowObservation",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
+      "file": "Sources/Quotaback/Codex/CodexRolloutReader.swift",
       "lines": [
-       21
-      ]
-     }
-    ]
-   },
-   {
-    "id": "CodexProvider>CodexHome",
-    "from": "CodexProvider",
-    "to": "CodexHome",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
-      "lines": [
-       22
-      ]
-     }
-    ]
-   },
-   {
-    "id": "CodexProvider>PollTarget",
-    "from": "CodexProvider",
-    "to": "PollTarget",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
-      "lines": [
-       21,
-       23
-      ]
-     }
-    ]
-   },
-   {
-    "id": "CodexProvider>UsageProvider",
-    "from": "CodexProvider",
-    "to": "UsageProvider",
-    "kind": "implement",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
-      "lines": [
-       8
+       15,
+       35,
+       55,
+       74
       ]
      }
     ]
@@ -1832,53 +2243,419 @@
     ]
    },
    {
-    "id": "CodexRolloutReader>WindowObservation",
-    "from": "CodexRolloutReader",
+    "id": "AccountView>AccountKey",
+    "from": "AccountView",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AccountView.swift",
+      "lines": [
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountView>WindowEstimate",
+    "from": "AccountView",
+    "to": "WindowEstimate",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AccountView.swift",
+      "lines": [
+       12,
+       27
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountView>Providers",
+    "from": "AccountView",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AccountView.swift",
+      "lines": [
+       22
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ActivityLog>AppConfig",
+    "from": "ActivityLog",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/ActivityLog.swift",
+      "lines": [
+       6
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsInput>AccountKey",
+    "from": "AnalyticsInput",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       7,
+       17,
+       21
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsInput>WindowEstimate",
+    "from": "AnalyticsInput",
+    "to": "WindowEstimate",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       8
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsInput>CycleSummary",
+    "from": "AnalyticsInput",
+    "to": "CycleSummary",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       15
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsInput>Projection",
+    "from": "AnalyticsInput",
+    "to": "Projection",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       22
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsModel>PollSchedule",
+    "from": "AnalyticsModel",
+    "to": "PollSchedule",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       29
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsModel>CycleSummary",
+    "from": "AnalyticsModel",
+    "to": "CycleSummary",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       31,
+       57,
+       101
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsModel>AccountKey",
+    "from": "AnalyticsModel",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       47,
+       101,
+       139
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AnalyticsModel>AnalyticsInput",
+    "from": "AnalyticsModel",
+    "to": "AnalyticsInput",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/AnalyticsModel.swift",
+      "lines": [
+       139
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Attribution>AccountKey",
+    "from": "Attribution",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Attribution.swift",
+      "lines": [
+       14,
+       16,
+       19,
+       22,
+       29,
+       31,
+       38,
+       44,
+       50,
+       52,
+       94,
+       95,
+       96
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Attribution>WindowObservation",
+    "from": "Attribution",
     "to": "WindowObservation",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Codex/CodexRolloutReader.swift",
+      "file": "Sources/Quotaback/Core/Attribution.swift",
       "lines": [
-       15,
-       35,
-       55,
-       74
+       51,
+       94,
+       96
       ]
      }
     ]
    },
    {
-    "id": "CredentialSource>L10n",
-    "from": "CredentialSource",
-    "to": "L10n",
+    "id": "Attribution>ObservationBatch",
+    "from": "Attribution",
+    "to": "ObservationBatch",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "file": "Sources/Quotaback/Core/Attribution.swift",
       "lines": [
-       23,
-       136,
-       140,
-       146
+       52,
+       95
       ]
      }
     ]
    },
    {
-    "id": "CredentialSource>UsageError",
-    "from": "CredentialSource",
-    "to": "UsageError",
+    "id": "Attribution>Estimator",
+    "from": "Attribution",
+    "to": "Estimator",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "file": "Sources/Quotaback/Core/Attribution.swift",
       "lines": [
-       136,
-       140,
-       146,
-       150,
-       173
+       97
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Attribution>ObservationLog",
+    "from": "Attribution",
+    "to": "ObservationLog",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Attribution.swift",
+      "lines": [
+       104,
+       106
+      ]
+     }
+    ]
+   },
+   {
+    "id": "TargetStates>AccountKey",
+    "from": "TargetStates",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Attribution.swift",
+      "lines": [
+       117,
+       119,
+       121,
+       123,
+       125,
+       133,
+       144,
+       152,
+       159,
+       163,
+       175
+      ]
+     }
+    ]
+   },
+   {
+    "id": "TargetStates>Projection",
+    "from": "TargetStates",
+    "to": "Projection",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Attribution.swift",
+      "lines": [
+       181,
+       182
+      ]
+     }
+    ]
+   },
+   {
+    "id": "WindowEstimate>WindowObservation",
+    "from": "WindowEstimate",
+    "to": "WindowObservation",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Estimator.swift",
+      "lines": [
+       29
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Estimator>WindowObservation",
+    "from": "Estimator",
+    "to": "WindowObservation",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Estimator.swift",
+      "lines": [
+       48,
+       66
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Estimator>WindowEstimate",
+    "from": "Estimator",
+    "to": "WindowEstimate",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Estimator.swift",
+      "lines": [
+       50,
+       53,
+       58,
+       66
+      ]
+     }
+    ]
+   },
+   {
+    "id": "JSONValue>AnyCodingKey",
+    "from": "JSONValue",
+    "to": "AnyCodingKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/JSONValue.swift",
+      "lines": [
+       58
+      ]
+     }
+    ]
+   },
+   {
+    "id": "L10n>Language",
+    "from": "L10n",
+    "to": "Language",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/L10n.swift",
+      "lines": [
+       28,
+       31,
+       34
+      ]
+     }
+    ]
+   },
+   {
+    "id": "WindowObservation>Cadence",
+    "from": "WindowObservation",
+    "to": "Cadence",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Observation.swift",
+      "lines": [
+       42
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ObservationBatch>AccountKey",
+    "from": "ObservationBatch",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Observation.swift",
+      "lines": [
+       49
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ObservationBatch>WindowObservation",
+    "from": "ObservationBatch",
+    "to": "WindowObservation",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Observation.swift",
+      "lines": [
+       53
       ]
      }
     ]
@@ -1912,33 +2689,365 @@
     ]
    },
    {
-    "id": "Estimator>WindowEstimate",
-    "from": "Estimator",
-    "to": "WindowEstimate",
+    "id": "ObservationLog>AccountKey",
+    "from": "ObservationLog",
+    "to": "AccountKey",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/Estimator.swift",
+      "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       50,
-       53,
-       58,
-       66
+       8,
+       63,
+       72,
+       106,
+       176,
+       177,
+       215,
+       273
       ]
      }
     ]
    },
    {
-    "id": "Estimator>WindowObservation",
-    "from": "Estimator",
+    "id": "ObservationLog>ObservationBatch",
+    "from": "ObservationLog",
+    "to": "ObservationBatch",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/ObservationLog.swift",
+      "lines": [
+       8,
+       9,
+       28,
+       46,
+       89,
+       131,
+       148,
+       174,
+       224,
+       237,
+       239,
+       254,
+       275
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ObservationLog>CycleSummary",
+    "from": "ObservationLog",
+    "to": "CycleSummary",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/ObservationLog.swift",
+      "lines": [
+       10,
+       174,
+       185,
+       200,
+       242,
+       244,
+       293
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ObservationLog>AppConfig",
+    "from": "ObservationLog",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/ObservationLog.swift",
+      "lines": [
+       19,
+       25
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ObservationLog>WindowObservation",
+    "from": "ObservationLog",
     "to": "WindowObservation",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/Estimator.swift",
+      "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       48,
-       66
+       106,
+       175
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PollSchedule>ObservationBatch",
+    "from": "PollSchedule",
+    "to": "ObservationBatch",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/PollSchedule.swift",
+      "lines": [
+       20
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>AccountKey",
+    "from": "Projection",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       10,
+       12,
+       14,
+       16,
+       30,
+       75
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>PollSchedule",
+    "from": "Projection",
+    "to": "PollSchedule",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       20
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>AccountView",
+    "from": "Projection",
+    "to": "AccountView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       23,
+       47,
+       61
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>ObservationLog",
+    "from": "Projection",
+    "to": "ObservationLog",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       23,
+       61
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>AccountConfig",
+    "from": "Projection",
+    "to": "AccountConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       23
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>Estimator",
+    "from": "Projection",
+    "to": "Estimator",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       44
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Projection>AnalyticsInput",
+    "from": "Projection",
+    "to": "AnalyticsInput",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Projection.swift",
+      "lines": [
+       61,
+       62,
+       67
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageProvider>LoginCommand",
+    "from": "UsageProvider",
+    "to": "LoginCommand",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageProvider>PollTarget",
+    "from": "UsageProvider",
+    "to": "PollTarget",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       15
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageProvider>AppConfig",
+    "from": "UsageProvider",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       15,
+       18,
+       22
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Providers>ClaudeProvider",
+    "from": "Providers",
+    "to": "ClaudeProvider",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       26,
+       28
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Providers>CodexProvider",
+    "from": "Providers",
+    "to": "CodexProvider",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       26
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Providers>UsageProvider",
+    "from": "Providers",
+    "to": "UsageProvider",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       26,
+       39
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Providers>PollTarget",
+    "from": "Providers",
+    "to": "PollTarget",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       30
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Providers>AppConfig",
+    "from": "Providers",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       30,
+       34
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PollTarget>FetchedUsage",
+    "from": "PollTarget",
+    "to": "FetchedUsage",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       73
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PollTarget>RawResponseStore",
+    "from": "PollTarget",
+    "to": "RawResponseStore",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/Provider.swift",
+      "lines": [
+       75
       ]
      }
     ]
@@ -1958,90 +3067,277 @@
     ]
    },
    {
-    "id": "HeatCellView>AnalyticsModel",
-    "from": "HeatCellView",
-    "to": "AnalyticsModel",
+    "id": "UsageEngine>ObservationLog",
+    "from": "UsageEngine",
+    "to": "ObservationLog",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
-       281
+       5,
+       16
       ]
      }
     ]
    },
    {
-    "id": "HeatCellView>HeatLayout",
-    "from": "HeatCellView",
-    "to": "HeatLayout",
+    "id": "UsageEngine>Attribution",
+    "from": "UsageEngine",
+    "to": "Attribution",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
-       301
+       7,
+       11
       ]
      }
     ]
    },
    {
-    "id": "HeatCellView>Stripes",
-    "from": "HeatCellView",
-    "to": "Stripes",
+    "id": "UsageEngine>TargetStates",
+    "from": "UsageEngine",
+    "to": "TargetStates",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/AnalyticsView.swift",
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
-       290
+       9
       ]
      }
     ]
    },
    {
-    "id": "L10n>Language",
-    "from": "L10n",
-    "to": "Language",
+    "id": "UsageEngine>ObservationBatch",
+    "from": "UsageEngine",
+    "to": "ObservationBatch",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/L10n.swift",
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
-       28,
-       31,
-       34
+       21,
+       118
       ]
      }
     ]
    },
    {
-    "id": "LoginMenuActions>AccountKey",
-    "from": "LoginMenuActions",
+    "id": "UsageEngine>PollTarget",
+    "from": "UsageEngine",
+    "to": "PollTarget",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       39,
+       47,
+       60,
+       129,
+       158
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>ActivityLog",
+    "from": "UsageEngine",
+    "to": "ActivityLog",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       52,
+       140
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>AccountKey",
+    "from": "UsageEngine",
     "to": "AccountKey",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/AccountLogin.swift",
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       64,
+       155,
+       159
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>L10n",
+    "from": "UsageEngine",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
        69,
+       77,
+       81,
+       105,
+       108,
+       111
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>FetchedUsage",
+    "from": "UsageEngine",
+    "to": "FetchedUsage",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
        72
       ]
      }
     ]
    },
    {
-    "id": "LoginMenuActions>BrowserLogin",
-    "from": "LoginMenuActions",
-    "to": "BrowserLogin",
+    "id": "UsageEngine>UsageError",
+    "from": "UsageEngine",
+    "to": "UsageError",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/AccountLogin.swift",
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
       "lines": [
+       75,
        78,
-       82,
-       86
+       82
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>AccountView",
+    "from": "UsageEngine",
+    "to": "AccountView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       150,
+       164
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>AnalyticsInput",
+    "from": "UsageEngine",
+    "to": "AnalyticsInput",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       150
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>Projection",
+    "from": "UsageEngine",
+    "to": "Projection",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       151,
+       165
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>PollSchedule",
+    "from": "UsageEngine",
+    "to": "PollSchedule",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       160
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageEngine>AccountConfig",
+    "from": "UsageEngine",
+    "to": "AccountConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageEngine.swift",
+      "lines": [
+       164
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageError>L10n",
+    "from": "UsageError",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Core/UsageError.swift",
+      "lines": [
+       18,
+       19,
+       21,
+       23,
+       24
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Main>L10n",
+    "from": "Main",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Main.swift",
+      "lines": [
+       12,
+       14,
+       26,
+       32,
+       34,
+       36,
+       37,
+       39,
+       45,
+       48,
+       50,
+       51,
+       54,
+       67,
+       72,
+       76
       ]
      }
     ]
@@ -2063,47 +3359,6 @@
     ]
    },
    {
-    "id": "Main>AppDelegate",
-    "from": "Main",
-    "to": "AppDelegate",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Main.swift",
-      "lines": [
-       18
-      ]
-     }
-    ]
-   },
-   {
-    "id": "Main>L10n",
-    "from": "Main",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Main.swift",
-      "lines": [
-       12,
-       14,
-       26,
-       32,
-       36,
-       37,
-       39,
-       45,
-       48,
-       51,
-       54,
-       67,
-       72,
-       76
-      ]
-     }
-    ]
-   },
-   {
     "id": "Main>ObservationLog",
     "from": "Main",
     "to": "ObservationLog",
@@ -2114,6 +3369,20 @@
       "lines": [
        13,
        31
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Main>AppDelegate",
+    "from": "Main",
+    "to": "AppDelegate",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Main.swift",
+      "lines": [
+       18
       ]
      }
     ]
@@ -2161,1084 +3430,6 @@
     ]
    },
    {
-    "id": "ObservationBatch>AccountKey",
-    "from": "ObservationBatch",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Observation.swift",
-      "lines": [
-       49
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ObservationBatch>WindowObservation",
-    "from": "ObservationBatch",
-    "to": "WindowObservation",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Observation.swift",
-      "lines": [
-       53
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ObservationLog>AccountKey",
-    "from": "ObservationLog",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/ObservationLog.swift",
-      "lines": [
-       8,
-       66,
-       75,
-       107,
-       176,
-       177
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ObservationLog>AppConfig",
-    "from": "ObservationLog",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/ObservationLog.swift",
-      "lines": [
-       19,
-       25
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ObservationLog>CycleSummary",
-    "from": "ObservationLog",
-    "to": "CycleSummary",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/ObservationLog.swift",
-      "lines": [
-       10,
-       174,
-       185,
-       200,
-       236,
-       245
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ObservationLog>ObservationBatch",
-    "from": "ObservationLog",
-    "to": "ObservationBatch",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/ObservationLog.swift",
-      "lines": [
-       8,
-       9,
-       28,
-       34,
-       49,
-       90,
-       132,
-       149,
-       174,
-       220
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ObservationLog>WindowObservation",
-    "from": "ObservationLog",
-    "to": "WindowObservation",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/ObservationLog.swift",
-      "lines": [
-       107,
-       175
-      ]
-     }
-    ]
-   },
-   {
-    "id": "PollSchedule>ObservationBatch",
-    "from": "PollSchedule",
-    "to": "ObservationBatch",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/PollSchedule.swift",
-      "lines": [
-       20
-      ]
-     }
-    ]
-   },
-   {
-    "id": "PollTarget>FetchedUsage",
-    "from": "PollTarget",
-    "to": "FetchedUsage",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       73
-      ]
-     }
-    ]
-   },
-   {
-    "id": "PollTarget>RawResponseStore",
-    "from": "PollTarget",
-    "to": "RawResponseStore",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       75
-      ]
-     }
-    ]
-   },
-   {
-    "id": "Providers>AppConfig",
-    "from": "Providers",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       30,
-       34
-      ]
-     }
-    ]
-   },
-   {
-    "id": "Providers>ClaudeProvider",
-    "from": "Providers",
-    "to": "ClaudeProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       26
-      ]
-     }
-    ]
-   },
-   {
-    "id": "Providers>CodexProvider",
-    "from": "Providers",
-    "to": "CodexProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       26
-      ]
-     }
-    ]
-   },
-   {
-    "id": "Providers>PollTarget",
-    "from": "Providers",
-    "to": "PollTarget",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       30
-      ]
-     }
-    ]
-   },
-   {
-    "id": "Providers>UsageProvider",
-    "from": "Providers",
-    "to": "UsageProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       26,
-       39
-      ]
-     }
-    ]
-   },
-   {
-    "id": "RawResponseFiles>AppConfig",
-    "from": "RawResponseFiles",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
-      "lines": [
-       77
-      ]
-     }
-    ]
-   },
-   {
-    "id": "RawResponseFiles>RawResponseStore",
-    "from": "RawResponseFiles",
-    "to": "RawResponseStore",
-    "kind": "implement",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
-      "lines": [
-       76
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageClient>ClaudeProvider",
-    "from": "UsageClient",
-    "to": "ClaudeProvider",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageClient.swift",
-      "lines": [
-       65,
-       79
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageClient>L10n",
-    "from": "UsageClient",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageClient.swift",
-      "lines": [
-       33,
-       36,
-       76
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageClient>UsageError",
-    "from": "UsageClient",
-    "to": "UsageError",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageClient.swift",
-      "lines": [
-       22,
-       25,
-       33,
-       36
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageClient>UsageRequestGate",
-    "from": "UsageClient",
-    "to": "UsageRequestGate",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageClient.swift",
-      "lines": [
-       11,
-       21
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageClient>WindowObservation",
-    "from": "UsageClient",
-    "to": "WindowObservation",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageClient.swift",
-      "lines": [
-       31,
-       43,
-       60,
-       69,
-       77
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>AccountConfig",
-    "from": "UsageEngine",
-    "to": "AccountConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       261
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>AccountKey",
-    "from": "UsageEngine",
-    "to": "AccountKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       7,
-       9,
-       11,
-       13,
-       15,
-       18,
-       21,
-       24,
-       83,
-       179,
-       187,
-       188,
-       226,
-       252,
-       256,
-       263,
-       266,
-       268,
-       278
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>AccountView",
-    "from": "UsageEngine",
-    "to": "AccountView",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       238,
-       261,
-       295
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>ActivityLog",
-    "from": "UsageEngine",
-    "to": "ActivityLog",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       71,
-       216
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>AnalyticsInput",
-    "from": "UsageEngine",
-    "to": "AnalyticsInput",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       238,
-       239,
-       244
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>Estimator",
-    "from": "UsageEngine",
-    "to": "Estimator",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       189,
-       292
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>L10n",
-    "from": "UsageEngine",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       89,
-       102,
-       113,
-       124,
-       154,
-       160
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>ObservationBatch",
-    "from": "UsageEngine",
-    "to": "ObservationBatch",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       40,
-       138
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>ObservationLog",
-    "from": "UsageEngine",
-    "to": "ObservationLog",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       5,
-       35,
-       196,
-       198
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>PollSchedule",
-    "from": "UsageEngine",
-    "to": "PollSchedule",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       30,
-       257
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>PollTarget",
-    "from": "UsageEngine",
-    "to": "PollTarget",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       58,
-       66,
-       79,
-       179,
-       205,
-       255
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>UsageError",
-    "from": "UsageEngine",
-    "to": "UsageError",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       148,
-       155,
-       161
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageEngine>WindowObservation",
-    "from": "UsageEngine",
-    "to": "WindowObservation",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       187,
-       188
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageError>L10n",
-    "from": "UsageError",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageError.swift",
-      "lines": [
-       18,
-       19,
-       21,
-       23,
-       24
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsagePanel>AccountSection",
-    "from": "UsagePanel",
-    "to": "AccountSection",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       190
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsagePanel>AccountView",
-    "from": "UsagePanel",
-    "to": "AccountView",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       168
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsagePanel>AppConfig",
-    "from": "UsagePanel",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       219
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsagePanel>L10n",
-    "from": "UsagePanel",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       210,
-       216,
-       218
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsagePanel>ListHeightKey",
-    "from": "UsagePanel",
-    "to": "ListHeightKey",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       195,
-       199
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsagePanel>UsageStore",
-    "from": "UsagePanel",
-    "to": "UsageStore",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       163
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageProvider>AppConfig",
-    "from": "UsageProvider",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       15,
-       18
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageProvider>PollTarget",
-    "from": "UsageProvider",
-    "to": "PollTarget",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       15
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageRequestGate>ActivityLog",
-    "from": "UsageRequestGate",
-    "to": "ActivityLog",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
-      "lines": [
-       69
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageRequestGate>AppConfig",
-    "from": "UsageRequestGate",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
-      "lines": [
-       5
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageRequestGate>UsageError",
-    "from": "UsageRequestGate",
-    "to": "UsageError",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
-      "lines": [
-       24,
-       27
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>AccountView",
-    "from": "UsageStore",
-    "to": "AccountView",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       8
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>AnalyticsInput",
-    "from": "UsageStore",
-    "to": "AnalyticsInput",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       10,
-       13
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>AppConfig",
-    "from": "UsageStore",
-    "to": "AppConfig",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       7,
-       42,
-       44,
-       81,
-       82,
-       95,
-       99,
-       118,
-       119
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>L10n",
-    "from": "UsageStore",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       43,
-       106,
-       110
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>ObservationLog",
-    "from": "UsageStore",
-    "to": "ObservationLog",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       20
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>PollSchedule",
-    "from": "UsageStore",
-    "to": "PollSchedule",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       56,
-       137
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>PollTarget",
-    "from": "UsageStore",
-    "to": "PollTarget",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       21,
-       28,
-       131,
-       133,
-       151,
-       171
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>Providers",
-    "from": "UsageStore",
-    "to": "Providers",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       50,
-       127,
-       146
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageStore>UsageEngine",
-    "from": "UsageStore",
-    "to": "UsageEngine",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/UsageStore.swift",
-      "lines": [
-       20,
-       39
-      ]
-     }
-    ]
-   },
-   {
-    "id": "WindowEstimate>WindowObservation",
-    "from": "WindowEstimate",
-    "to": "WindowObservation",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Estimator.swift",
-      "lines": [
-       29
-      ]
-     }
-    ]
-   },
-   {
-    "id": "WindowObservation>Cadence",
-    "from": "WindowObservation",
-    "to": "Cadence",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Observation.swift",
-      "lines": [
-       42
-      ]
-     }
-    ]
-   },
-   {
-    "id": "WindowRow>L10n",
-    "from": "WindowRow",
-    "to": "L10n",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       439,
-       442,
-       465,
-       477,
-       478,
-       481,
-       498
-      ]
-     }
-    ]
-   },
-   {
-    "id": "WindowRow>UsageBar",
-    "from": "WindowRow",
-    "to": "UsageBar",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       433
-      ]
-     }
-    ]
-   },
-   {
-    "id": "WindowRow>WindowEstimate",
-    "from": "WindowRow",
-    "to": "WindowEstimate",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       420
-      ]
-     }
-    ]
-   },
-   {
-    "id": "WindowRow>WindowObservation",
-    "from": "WindowRow",
-    "to": "WindowObservation",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/App.swift",
-      "lines": [
-       422
-      ]
-     }
-    ]
-   },
-   {
-    "id": "UsageProvider>LoginCommand",
-    "from": "UsageProvider",
-    "to": "LoginCommand",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/Provider.swift",
-      "lines": [
-       13
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ClaudeProvider>LoginCommand",
-    "from": "ClaudeProvider",
-    "to": "LoginCommand",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Claude/ClaudeProvider.swift",
-      "lines": [
-       10,
-       14
-      ]
-     }
-    ]
-   },
-   {
-    "id": "CodexProvider>LoginCommand",
-    "from": "CodexProvider",
-    "to": "LoginCommand",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Codex/CodexProvider.swift",
-      "lines": [
-       14
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountLogin>LoginCommand",
-    "from": "AccountLogin",
-    "to": "LoginCommand",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AccountLogin.swift",
-      "lines": [
-       37
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountLogin>Providers",
-    "from": "AccountLogin",
-    "to": "Providers",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/AccountLogin.swift",
-      "lines": [
-       38
-      ]
-     }
-    ]
-   },
-   {
-    "id": "AccountView>Providers",
-    "from": "AccountView",
-    "to": "Providers",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/Core/UsageEngine.swift",
-      "lines": [
-       327
-      ]
-     }
-    ]
-   },
-   {
-    "id": "ProviderIcon>Providers",
-    "from": "ProviderIcon",
-    "to": "Providers",
-    "kind": "use",
-    "places": [
-     {
-      "file": "Sources/Quotaback/ProviderIcon.swift",
-      "lines": [
-       13
-      ]
-     }
-    ]
-   },
-   {
     "id": "AccountConfig>JSONValue",
     "from": "AccountConfig",
     "to": "JSONValue",
@@ -3249,6 +3440,35 @@
       "lines": [
        13,
        16
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountConfig>Providers",
+    "from": "AccountConfig",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Models.swift",
+      "lines": [
+       15,
+       42
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AccountConfig>AccountKey",
+    "from": "AccountConfig",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Models.swift",
+      "lines": [
+       24
       ]
      }
     ]
@@ -3270,16 +3490,18 @@
     ]
    },
    {
-    "id": "AccountConfig>Providers",
-    "from": "AccountConfig",
-    "to": "Providers",
+    "id": "AppConfig>AccountConfig",
+    "from": "AppConfig",
+    "to": "AccountConfig",
     "kind": "use",
     "places": [
      {
       "file": "Sources/Quotaback/Models.swift",
       "lines": [
-       15,
-       42
+       61,
+       66,
+       79,
+       142
       ]
      }
     ]
@@ -3330,30 +3552,280 @@
     ]
    },
    {
-    "id": "AccountConfig>CredentialSource",
-    "from": "AccountConfig",
-    "to": "CredentialSource",
+    "id": "AppConfig>AccountKey",
+    "from": "AppConfig",
+    "to": "AccountKey",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Claude/Credentials.swift",
+      "file": "Sources/Quotaback/Models.swift",
       "lines": [
-       73,
-       76
+       134,
+       149
       ]
      }
     ]
    },
    {
-    "id": "JSONValue>AnyCodingKey",
-    "from": "JSONValue",
-    "to": "AnyCodingKey",
+    "id": "Poller>UsageEngine",
+    "from": "Poller",
+    "to": "UsageEngine",
     "kind": "use",
     "places": [
      {
-      "file": "Sources/Quotaback/Core/JSONValue.swift",
+      "file": "Sources/Quotaback/Poller.swift",
       "lines": [
-       58
+       13,
+       15,
+       41
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Poller>PollTarget",
+    "from": "Poller",
+    "to": "PollTarget",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Poller.swift",
+      "lines": [
+       17,
+       23,
+       27,
+       41,
+       85,
+       87,
+       105,
+       125
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Poller>PollSchedule",
+    "from": "Poller",
+    "to": "PollSchedule",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/Poller.swift",
+      "lines": [
+       60,
+       91
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ProviderIcon>Providers",
+    "from": "ProviderIcon",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/ProviderIcon.swift",
+      "lines": [
+       13
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SettingsStore>AppConfig",
+    "from": "SettingsStore",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/SettingsStore.swift",
+      "lines": [
+       14,
+       20,
+       29,
+       30,
+       35,
+       39,
+       56,
+       57
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SettingsStore>L10n",
+    "from": "SettingsStore",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/SettingsStore.swift",
+      "lines": [
+       47
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SettingsStore>AccountKey",
+    "from": "SettingsStore",
+    "to": "AccountKey",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/SettingsStore.swift",
+      "lines": [
+       55
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>AppConfig",
+    "from": "UsageStore",
+    "to": "AppConfig",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       8,
+       23,
+       24,
+       25
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>AccountView",
+    "from": "UsageStore",
+    "to": "AccountView",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>AnalyticsInput",
+    "from": "UsageStore",
+    "to": "AnalyticsInput",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       11,
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>Providers",
+    "from": "UsageStore",
+    "to": "Providers",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       25
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>PollTarget",
+    "from": "UsageStore",
+    "to": "PollTarget",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       25
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>UsageEngine",
+    "from": "UsageStore",
+    "to": "UsageEngine",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       33,
+       47
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>SettingsStore",
+    "from": "UsageStore",
+    "to": "SettingsStore",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       34,
+       48
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>Poller",
+    "from": "UsageStore",
+    "to": "Poller",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       35,
+       39,
+       51
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>ObservationLog",
+    "from": "UsageStore",
+    "to": "ObservationLog",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       47
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UsageStore>L10n",
+    "from": "UsageStore",
+    "to": "L10n",
+    "kind": "use",
+    "places": [
+     {
+      "file": "Sources/Quotaback/UsageStore.swift",
+      "lines": [
+       50,
+       99
       ]
      }
     ]
@@ -3363,9 +3835,10 @@
    {
     "id": "A",
     "name": "A：画面とエンジン",
-    "shape": "窓口のクラス UsageStore",
+    "shape": "窓口のクラス UsageStore と、取得を呼ぶ Poller",
     "via": [
-     "UsageStore"
+     "UsageStore",
+     "Poller"
     ],
     "inside": {
      "types": [
@@ -3380,9 +3853,10 @@
     },
     "allowed": [
      "UsageStore",
+     "Poller",
      "Main"
     ],
-    "hides": "観測、記録、切り替え検知、取得の間隔",
+    "hides": "観測、記録、取り違えの判定、切り替え検知",
     "shows": "AccountView、AnalyticsInput"
    },
    {
@@ -3869,7 +4343,7 @@
      {
       "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       216
+       220
       ]
      }
     ]
@@ -3883,7 +4357,8 @@
      {
       "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       27
+       27,
+       274
       ]
      }
     ]
@@ -3897,9 +4372,9 @@
      {
       "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       224,
-       229,
-       280
+       228,
+       233,
+       328
       ]
      }
     ]
@@ -3913,7 +4388,7 @@
      {
       "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       32
+       238
       ]
      }
     ]
@@ -3927,8 +4402,9 @@
      {
       "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       246,
-       251
+       299,
+       304,
+       309
       ]
      }
     ]
@@ -3942,7 +4418,7 @@
      {
       "file": "Sources/Quotaback/Core/ObservationLog.swift",
       "lines": [
-       235
+       243
       ]
      }
     ]
@@ -4168,30 +4644,43 @@
    },
    {
     "id": "t4",
-    "type": "UsageStore",
+    "type": "Poller",
     "thing": "in-timer",
     "verb": "受ける",
     "places": [
      {
-      "file": "Sources/Quotaback/UsageStore.swift",
+      "file": "Sources/Quotaback/Poller.swift",
       "lines": [
-       56,
-       59,
-       62
+       60,
+       63
       ]
      }
     ]
    },
    {
     "id": "t5",
-    "type": "UsageStore",
+    "type": "SettingsStore",
     "thing": "in-fs",
     "verb": "受ける",
     "places": [
      {
-      "file": "Sources/Quotaback/UsageStore.swift",
+      "file": "Sources/Quotaback/SettingsStore.swift",
       "lines": [
-       84
+       70
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t23",
+    "type": "SettingsStore",
+    "thing": "in-timer",
+    "verb": "受ける",
+    "places": [
+     {
+      "file": "Sources/Quotaback/SettingsStore.swift",
+      "lines": [
+       77
       ]
      }
     ]

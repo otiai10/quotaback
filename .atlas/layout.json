@@ -8,7 +8,9 @@
      "AnalyticsView",
      "AppDelegate",
      "Main",
-     "UsageStore"
+     "UsageStore",
+     "Poller",
+     "SettingsStore"
     ]
    },
    {
@@ -31,7 +33,10 @@
      "AnalyticsModel",
      "ActivityLog",
      "Providers",
-     "PollSchedule"
+     "PollSchedule",
+     "Projection",
+     "Attribution",
+     "TargetStates"
     ]
    },
    {
@@ -173,6 +178,26 @@
    "PollSchedule": [
     540,
     420
+   ],
+   "Poller": [
+    540,
+    130
+   ],
+   "SettingsStore": [
+    780,
+    130
+   ],
+   "Projection": [
+    1300,
+    330
+   ],
+   "Attribution": [
+    1300,
+    420
+   ],
+   "TargetStates": [
+    1540,
+    420
    ]
   }
  },
@@ -241,10 +266,6 @@
    "LoginMenuActions": [
     420,
     320
-   ],
-   "UsageStore": [
-    420,
-    390
    ],
    "AccountLogin": [
     420,
@@ -341,6 +362,14 @@
    "out-rollout": [
     820,
     766
+   ],
+   "Poller": [
+    420,
+    390
+   ],
+   "SettingsStore": [
+    420,
+    950
    ]
   }
  }
