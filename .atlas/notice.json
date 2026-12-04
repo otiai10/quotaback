@@ -10,8 +10,19 @@
     "history",
     "cycle"
    ],
-   "fact": "アプリと --once は別のプロセスで、それぞれ読み込んだ内容を持ち、同じファイルに書く。config.json は人もエディタで直す",
-   "unverified": "2 つのプロセスが同時に書いたときに、片方の内容が消えるかどうか"
+   "fact": "アプリと --once は別のプロセスで、同じファイルに書く。ObservationLog は latest.json を書く前と、履歴や要約を書き直す前に、ファイルを読み直して取り込む（#53）",
+   "unverified": "読み直しから書き込みまでの間に、もう一方が書いた内容が残るかどうか。config.json は人もエディタで直す",
+   "places": [
+    {
+     "file": "Sources/Quotaback/Core/ObservationLog.swift",
+     "lines": [
+      74,
+      163,
+      215,
+      250
+     ]
+    }
+   ]
   },
   {
    "id": 4,
@@ -37,8 +48,55 @@
    "targets": [
     "config"
    ],
-   "fact": "UsageStore は config.json の変更を知るために、保存先のディレクトリ全体を見張っている",
-   "unverified": "latest.json などへの書き込みでも通知が来たときの動き"
+   "fact": "SettingsStore は config.json の変更を知るために、保存先のディレクトリ全体を見張っている",
+   "unverified": "latest.json などへの書き込みでも通知が来たときの動き",
+   "places": [
+    {
+     "file": "Sources/Quotaback/SettingsStore.swift",
+     "lines": [
+      66,
+      70
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "tab": "data",
+   "targets": [
+    "throttle",
+    "a13",
+    "a12"
+   ],
+   "fact": "UsageRequestGate は usage-throttle.json を作られたときに 1 回だけ読み、保存では持っている内容で上書きする。2026-12-04 の実機で、--once の 29 秒後にアプリが同じアカウントへ取得を送った",
+   "places": [
+    {
+     "file": "Sources/Quotaback/Claude/UsageRequestGate.swift",
+     "lines": [
+      19,
+      67
+     ]
+    }
+   ],
+   "unverified": "--once が 429 を受けたときに、アプリが休止の記録を上書きするかどうか"
+  },
+  {
+   "id": 7,
+   "tab": "types",
+   "targets": [
+    "Poller>UsageEngine",
+    "UsageStore>UsageEngine"
+   ],
+   "fact": "#52 で取得の呼び出しが UsageStore から Poller に移り、Poller が UsageEngine を直接持つ。境界 A の窓口に Poller を加えた",
+   "places": [
+    {
+     "file": "Sources/Quotaback/Poller.swift",
+     "lines": [
+      15,
+      41
+     ]
+    }
+   ]
   }
  ]
 }
