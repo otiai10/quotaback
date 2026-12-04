@@ -213,13 +213,7 @@ struct ObservationLog {
     /// process (`--once`) wrote since this one loaded isn't lost, and takes those into memory too (#53).
     /// `retracted`: an account this process just retracted a mix-up for; its value here wins, even if it's none
     private mutating func saveLatest(retracted: AccountKey? = nil) {
-        if let data = try? Data(contentsOf: latestURL),
-           let onDisk = try? Self.decoder.decode([ObservationBatch].self, from: data) {
-            for b in onDisk where b.account != retracted {
-                if let mine = latest[b.account], mine.observedAt >= b.observedAt { continue }
-                latest[b.account] = b
-            }
-        }
+        mergeLatestFile(except: retracted)
         let list = latest.values.sorted { $0.account < $1.account }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         if let data = try? Self.encoder(pretty: true).encode(list) {
@@ -250,16 +244,16 @@ struct ObservationLog {
         return text.split(separator: "\n").compactMap { try? Self.decoder.decode(CycleSummary.self, from: Data($0.utf8)) }
     }
 
-    /// Takes in history lines and cycle rows another process (`--once`) wrote since this one loaded, before an
-    /// operation rewrites those files (retract, rebuild), so they are neither lost nor left out of it (#53).
-    /// History older than the retention is left out, as at load
+    /// Takes in what another process (`--once`) wrote since this one loaded — latest values, history lines and cycle
+    /// rows — before an operation rewrites those files (retract, rebuild), so they are neither lost nor left out of
+    /// it (#53). History older than the retention is left out, as at load
     private mutating func absorbFiles(now: Date) {
+        mergeLatestFile()
         if let onDisk = readHistoryFile() {
-            var known = Set(history.map { "\($0.account.id) \($0.observedAt.timeIntervalSince1970)" })
-            let extra = onDisk.filter {
-                now.timeIntervalSince($0.observedAt) < Self.retention
-                    && known.insert("\($0.account.id) \($0.observedAt.timeIntervalSince1970)").inserted
-            }
+            // Stored times have whole seconds (ISO 8601), while times recorded in this process may not
+            func id(_ b: ObservationBatch) -> String { "\(b.account.id) \(Int(b.observedAt.timeIntervalSince1970.rounded(.down)))" }
+            var known = Set(history.map(id))
+            let extra = onDisk.filter { now.timeIntervalSince($0.observedAt) < Self.retention && known.insert(id($0)).inserted }
             if !extra.isEmpty {
                 history = (history + extra).enumerated()
                     .sorted { ($0.element.observedAt, $0.offset) < ($1.element.observedAt, $1.offset) }
@@ -272,6 +266,16 @@ struct ObservationLog {
                 done[s.windowID, default: []].append(s.resetsAt)
                 cycles.append(s)
             }
+        }
+    }
+
+    /// Takes in, per account, a batch in latest.json observed later than the one in memory (except `retracted`)
+    private mutating func mergeLatestFile(except retracted: AccountKey? = nil) {
+        guard let data = try? Data(contentsOf: latestURL),
+              let onDisk = try? Self.decoder.decode([ObservationBatch].self, from: data) else { return }
+        for b in onDisk where b.account != retracted {
+            if let mine = latest[b.account], mine.observedAt >= b.observedAt { continue }
+            latest[b.account] = b
         }
     }
 

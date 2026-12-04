@@ -105,4 +105,31 @@ final class SharedLogTests: XCTestCase {
         app.record(batch(p, at: t0 + 900, percent: 64))
         XCTAssertEqual(ObservationLog.load(directory: dir, now: t0 + 900).latest[w]?.observedAt, t0)
     }
+
+    /// Times recorded in this process have fractions of a second; stored ones don't. A retract must not
+    /// duplicate this session's history lines because of that
+    func testRetractDoesntDuplicateThisSessionsLines() throws {
+        let dir = try tempDirectory()
+        var app = ObservationLog.load(directory: dir, now: t0)
+        app.record(batch(p, at: t0 + 0.7, percent: 10))
+        app.record(batch(p, at: t0 + 600.3, percent: 11))
+        app.record(batch(w, at: t0 + 700.5, percent: 50))
+        app.retract(of: w, from: t0 + 700, now: t0 + 800)
+        XCTAssertEqual(app.history.filter { $0.account == p }.count, 2)
+        XCTAssertEqual(ObservationLog.load(directory: dir, now: t0 + 800).history.filter { $0.account == p }.count, 2)
+    }
+
+    /// A mix-up only --once wrote to latest.json (the app's own latest for that account is older) is removed too
+    func testRetractRemovesAMixUpOnlyInTheLatestFile() throws {
+        let dir = try tempDirectory()
+        var app = ObservationLog.load(directory: dir, now: t0)
+        app.record(batch(w, at: t0, percent: 20))
+        var once = ObservationLog.load(directory: dir, now: t0 + 650)
+        once.record(batch(w, at: t0 + 700, percent: 62))
+
+        app.retract(of: w, from: t0 + 600, now: t0 + 800)
+        app.record(batch(p, at: t0 + 900, percent: 64))
+        XCTAssertEqual(ObservationLog.load(directory: dir, now: t0 + 900).latest[w]?.observedAt, t0)
+        XCTAssertEqual(app.latest[w]?.observedAt, t0)
+    }
 }
