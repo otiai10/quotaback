@@ -44,23 +44,39 @@ struct CredentialSource: Codable, Hashable, Identifiable {
     }
 }
 
+/// Claude's settings in config.json. The shared config types keep them as JSON (`extras`); only Claude reads them.
+/// `ClaudeProvider.validate(config:)` rejects a config whose settings can't be read, so `AppConfig.read` never
+/// returns one; the `try?` below only matters for configs built in code
 extension AppConfig {
+    /// Claude credential locations (top-level `sources`). If omitted, legacy entries in accounts[] plus auto-discovery
+    /// (`CredentialSource.discover()`)
+    func claudeSources() throws -> [CredentialSource]? {
+        try extras.setting("sources", as: [CredentialSource].self)
+    }
+
     /// Credential locations actually read
     func effectiveSources(discovered: [CredentialSource]) -> [CredentialSource] {
         let candidates: [CredentialSource]
-        if let sources {
+        if let sources = try? claudeSources() {
             candidates = sources
         } else {
-            let legacy = accounts.compactMap { a -> CredentialSource? in
-                // Ignore unfilled placeholders like "Claude Code-credentials-<SUFFIX>"
-                if let s = a.keychainService, !s.contains("<") { return CredentialSource(keychainService: s) }
-                if let c = a.credentialsPath { return CredentialSource(credentialsPath: c) }
-                return nil
-            }
+            let legacy = accounts.compactMap { try? $0.legacyCredentialSource() }
             candidates = legacy + discovered
         }
         var seen = Set<String>()
         return candidates.filter { seen.insert($0.id).inserted }
+    }
+}
+
+extension AccountConfig {
+    /// Legacy format: `keychainService` or `credentialsPath` written directly in an account
+    func legacyCredentialSource() throws -> CredentialSource? {
+        // Ignore unfilled placeholders like "Claude Code-credentials-<SUFFIX>"
+        if let s = try extras.setting("keychainService", as: String.self), !s.contains("<") {
+            return CredentialSource(keychainService: s)
+        }
+        if let c = try extras.setting("credentialsPath", as: String.self) { return CredentialSource(credentialsPath: c) }
+        return nil
     }
 }
 

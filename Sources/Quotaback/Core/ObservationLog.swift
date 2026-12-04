@@ -15,8 +15,6 @@ struct ObservationLog {
     var latestURL: URL { directory.appendingPathComponent("latest.json") }
     var historyURL: URL { directory.appendingPathComponent("observations.jsonl") }
     var cyclesURL: URL { directory.appendingPathComponent("cycles.jsonl") }
-    /// Legacy (Snapshot) store. Imported once
-    var legacyURL: URL { directory.appendingPathComponent("state.json") }
 
     init(directory: URL = AppConfig.directory) {
         self.directory = directory
@@ -29,8 +27,6 @@ struct ObservationLog {
         if let data = try? Data(contentsOf: log.latestURL),
            let list = try? decoder.decode([ObservationBatch].self, from: data) {
             for b in list { log.latest[b.account] = b }
-        } else {
-            log.importLegacy()
         }
         log.loadCycles()
         if let text = try? String(contentsOf: log.historyURL, encoding: .utf8) {
@@ -45,31 +41,6 @@ struct ObservationLog {
             log.summarizeClosedCycles(in: [], now: now)
         }
         return log
-    }
-
-    /// Imports state.json (account email → Snapshot) as Claude observations
-    private mutating func importLegacy() {
-        struct LegacySnapshot: Decodable {
-            struct Window: Decodable {
-                var key: String; var title: String; var utilization: Double
-                var resetsAt: Date?; var isLimit: Bool; var detail: String?
-            }
-            var windows: [Window]
-            var fetchedAt: Date
-        }
-        guard let data = try? Data(contentsOf: legacyURL),
-              let all = try? Self.decoder.decode([String: LegacySnapshot].self, from: data) else { return }
-        for (email, snap) in all {
-            let key = AccountKey(provider: ClaudeProvider.id, account: email)
-            latest[key] = ObservationBatch(
-                account: key, observedAt: snap.fetchedAt, source: "state.json",
-                windows: snap.windows.map {
-                    WindowObservation(key: $0.key, title: $0.title, percent: $0.utilization,
-                                      resetsAt: $0.resetsAt, isLimit: $0.isLimit, detail: $0.detail,
-                                      cadence: ClaudeProvider.cadence(forWindowKey: $0.key))
-                })
-        }
-        saveLatest()
     }
 
     // MARK: - Record

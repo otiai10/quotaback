@@ -7,28 +7,26 @@ struct AccountConfig: Codable, Identifiable, Hashable {
     var emoji: String?
     /// Display name (e.g. "Personal"). Shown in the panel instead of the email; also in the menu bar if there is no emoji
     var label: String?
-    /// 旧設定で省略されている場合は "claude"。保存時は常に明記する
+    /// `Providers.defaultID` when omitted (older configs). Always written out
     var provider: String
-    // Legacy format. If set, treated as a Claude credential location (CredentialSource)
-    var keychainService: String?
-    var credentialsPath: String?
+    /// Keys this type doesn't know, kept as written. A provider may read its own (e.g. Claude's legacy credential fields)
+    var extras: [String: JSONValue] = [:]
 
-    init(email: String, emoji: String? = nil, label: String? = nil, provider: String = ClaudeProvider.id,
-         keychainService: String? = nil, credentialsPath: String? = nil) {
+    init(email: String, emoji: String? = nil, label: String? = nil, provider: String = Providers.defaultID,
+         extras: [String: JSONValue] = [:]) {
         self.email = email
         self.emoji = emoji
         self.label = label
         self.provider = provider
-        self.keychainService = keychainService
-        self.credentialsPath = credentialsPath
+        self.extras = extras
     }
 
     var key: AccountKey { AccountKey(provider: provider, account: email) }
     var id: String { key.id }
 
-    private enum CodingKeys: String, CodingKey {
-        case email, emoji, label, provider, keychainService, credentialsPath
-        case name   // Legacy key: same as email
+    private enum CodingKeys: String, CodingKey, CaseIterable {
+        case email, emoji, label, provider
+        case name   // Legacy key for email: read, never written
     }
 
     init(from decoder: Decoder) throws {
@@ -41,19 +39,19 @@ struct AccountConfig: Codable, Identifiable, Hashable {
         // An empty string means unset
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji).flatMap { $0.isEmpty ? nil : $0 }
         label = try c.decodeIfPresent(String.self, forKey: .label).flatMap { $0.isEmpty ? nil : $0 }
-        provider = try c.decodeIfPresent(String.self, forKey: .provider) ?? ClaudeProvider.id
-        keychainService = try c.decodeIfPresent(String.self, forKey: .keychainService)
-        credentialsPath = try c.decodeIfPresent(String.self, forKey: .credentialsPath)
+        provider = try c.decodeIfPresent(String.self, forKey: .provider) ?? Providers.defaultID
+        extras = try decoder.container(keyedBy: AnyCodingKey.self)
+            .unknownKeys(excluding: Set(CodingKeys.allCases.map(\.rawValue)))
     }
 
     func encode(to encoder: Encoder) throws {
+        var unknown = encoder.container(keyedBy: AnyCodingKey.self)
+        for (key, value) in extras { try unknown.encode(value, forKey: AnyCodingKey(key)) }
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(email, forKey: .email)
         try c.encodeIfPresent(emoji, forKey: .emoji)
         try c.encodeIfPresent(label, forKey: .label)
         try c.encode(provider, forKey: .provider)
-        try c.encodeIfPresent(keychainService, forKey: .keychainService)
-        try c.encodeIfPresent(credentialsPath, forKey: .credentialsPath)
     }
 }
 
@@ -61,8 +59,35 @@ struct AppConfig: Codable, Equatable {
     /// Display language, "en" or "ja". Defaults to English
     var language: String?
     var accounts: [AccountConfig]
-    /// Claude credential locations. If omitted, legacy entries in accounts[] plus auto-discovery (`CredentialSource.discover()`)
-    var sources: [CredentialSource]?
+    /// Keys this type doesn't know, kept as written. Providers read their own settings from here
+    /// (e.g. Claude's `sources`); a leftover `refreshSeconds` also stays untouched
+    var extras: [String: JSONValue] = [:]
+
+    init(language: String? = nil, accounts: [AccountConfig], extras: [String: JSONValue] = [:]) {
+        self.language = language
+        self.accounts = accounts
+        self.extras = extras
+    }
+
+    private enum CodingKeys: String, CodingKey, CaseIterable {
+        case language, accounts
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        language = try c.decodeIfPresent(String.self, forKey: .language)
+        accounts = try c.decode([AccountConfig].self, forKey: .accounts)
+        extras = try decoder.container(keyedBy: AnyCodingKey.self)
+            .unknownKeys(excluding: Set(CodingKeys.allCases.map(\.rawValue)))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var unknown = encoder.container(keyedBy: AnyCodingKey.self)
+        for (key, value) in extras { try unknown.encode(value, forKey: AnyCodingKey(key)) }
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(language, forKey: .language)
+        try c.encode(accounts, forKey: .accounts)
+    }
 
     static let directory = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent(".config/quotaback", isDirectory: true)
@@ -89,15 +114,19 @@ struct AppConfig: Codable, Equatable {
     static func read(from url: URL = path) -> Result<AppConfig, Error> {
         Result {
             let data = try Data(contentsOf: url)
-            return try JSONDecoder().decode(AppConfig.self, from: data)
+            let config = try JSONDecoder().decode(AppConfig.self, from: data)
+            try Providers.validate(config)
+            return config
         }
     }
 
-    /// Whether a change needs a refetch (sources or accounts changed). Not for label-only changes.
-    /// The fetch interval isn't configurable (`PollSchedule`); a leftover `refreshSeconds` key is ignored
+    /// Whether a change needs a refetch: the accounts or any provider setting (the keys this type doesn't know) changed.
+    /// Not for display-only changes (language, emoji, label). Editing a key no provider reads (e.g. a leftover
+    /// `refreshSeconds`; the fetch interval isn't configurable, see `PollSchedule`) also refetches, which is harmless
     func needsRefetch(comparedTo other: AppConfig) -> Bool {
-        effectiveSources(discovered: []) != other.effectiveSources(discovered: [])
+        extras != other.extras
             || accounts.map(\.key) != other.accounts.map(\.key)
+            || accounts.map(\.extras) != other.accounts.map(\.extras)
     }
 
     /// This config with observed accounts that are missing from it appended. nil if nothing to add.

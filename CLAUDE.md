@@ -31,13 +31,13 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
 - `NSApp.setActivationPolicy(.accessory)` で Dock 非表示
 - `Core/` プロバイダに依存しない部分
   - `Observation.swift` `AccountKey`（`provider:account`）、`Cadence`（fixed / monthly / rolling / unknown）、`WindowObservation`、`ObservationBatch`、`CycleSummary`（閉じた周期の要約）
-  - `ObservationLog.swift` `latest.json`（最新バッチ、毎回上書き）と `observations.jsonl`（値が変わったときだけ追記、35日で間引き）と `cycles.jsonl`（閉じた周期ごとに1行、間引かない。`summarizeClosedCycles` / `rebuildCycles`）。旧 `state.json` は初回に取り込む
+  - `ObservationLog.swift` `latest.json`（最新バッチ、毎回上書き）と `observations.jsonl`（値が変わったときだけ追記、35日で間引き）と `cycles.jsonl`（閉じた周期ごとに1行、間引かない。`summarizeClosedCycles` / `rebuildCycles`）。開発中だけあった旧 `state.json` の取り込みは、リリース版の利用者が持っていないので削除した（#46）
   - `Estimator.swift` 観測 + 今の時刻 → `WindowEstimate`（exact / atLeast / reset、known / projected / unknown、100% 到達見込み）。純粋関数
   - `UsageEngine.swift` actor。観測→記録、ログイン切り替え検知、取り違え防止、表示用 `AccountView` の生成。UI と `--once` の両方がこれを使う
   - `Provider.swift` `UsageProvider` プロトコル（観測の対象 `targets` に加えて、識別子 `id`・表示名 `name`・ロゴの SVG パス `logoPath`・ログインの仕方 `login`（`LoginCommand`）。プロバイダごとに違う事実はここに置き、画面側は `Providers.named(key.provider)` で引く。#44）と `PollTarget`（owner / ownerStamp / fetch のクロージャ）
   - `PollSchedule.swift` 取得間隔の定数と、最新の観測から次の取得までの間隔を決める純粋関数（「取得のタイミング」）
 - `Claude/` Claude 固有
-  - `ClaudeProvider.swift` `PollTarget` の生成（取得 → 生レスポンスを `last-response-unverified.json` に保存 → 解析。`last-response-<email>.json` はエンジンが記録した後にだけ `RawResponseFiles.confirm` で書き、取り違えで記録を取り消したら消す。#31）、`kind` → `Cadence`（`cadence(forKind:)`。session=rolling 5h、weekly*=fixed 7d、spend=monthly）。`cadence(forWindowKey:)` は保存済みのキーから引く版で、旧 `state.json` の取り込みでも使う
+  - `ClaudeProvider.swift` `PollTarget` の生成（取得 → 生レスポンスを `last-response-unverified.json` に保存 → 解析。`last-response-<email>.json` はエンジンが記録した後にだけ `RawResponseFiles.confirm` で書き、取り違えで記録を取り消したら消す。#31）、`kind` → `Cadence`（`cadence(forKind:)`。session=rolling 5h、weekly*=fixed 7d、spend=monthly）。`validate(config:)` で config.json の Claude の設定（`sources` と、アカウントに直接書く旧形式の `keychainService` / `credentialsPath`）を検査し、読み方は `Credentials.swift` の `AppConfig.sources` / `effectiveSources`
   - `Credentials.swift` `CredentialSource`、置き場所の自動検出、持ち主の判定（`.claude.json` の `oauthAccount.emailAddress`）、トークン読み取りとハッシュ
   - `UsageClient.swift` usage API 呼び出し（`fetch` は `Data` を返すだけでファイルは書かない）とレスポンス解析（`parse` が `[WindowObservation]` を直接返す）
   - `UsageRequestGate.swift` 取得の入口（actor、状態は `usage-throttle.json`）。間隔と 429 時の休止は「取得のタイミング」を参照。ゲートが見送るときは `UsageError.deferred`（リクエストは送らない）、サーバーが 429 を返した瞬間は `UsageError.rateLimited`（`Retry-After` の値つき）。どちらもエンジンでは「休止」扱いで、パネルは前回の値を出したままログイン状態のドットを緑→橙にするだけ（文字は出さない。ツールチップに休止の終了時刻。展開時は未ログインと同じく「最終観測」の行を出す）で、エラー（赤字）にはしない。赤はトークン期限切れなど本物のエラーに取っておく。429 という文字は受けた時の `activity.log` の 1 行にだけ出る。2026-10-22 の観測：P が 429 の間に W のトークンでは 200 が返ったので、制限はアカウント単位。全体停止はその前提（IP 単位かもしれない）で入れたもので、アカウント単位に変えるかは未決
@@ -45,7 +45,8 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
   - `CodexProvider.swift` `CodexHome`（`$CODEX_HOME` / `~/.codex`）。持ち主は `auth.json` の `id_token` の `email`。`last_refresh` より前の記録は使わない（`UsageError.noObservation`）
   - `CodexRolloutReader.swift` `sessions/YYYY/MM/DD/rollout-*.jsonl` を新しい順に末尾 1MB だけ読み、最新の `token_count` の `rate_limits` を取る。枠は `window_minutes` で区別（300=5h limit/rolling、10080=Weekly limit/fixed 7d）。`resets_at`（epoch）と旧形式の `resets_in_seconds` の両方に対応
 - `Core/UsageError.swift` 取得失敗の種類。`noObservation` は「持ち主は分かるが新しい観測なし」で、エラーを出さずにログイン中のまま前回値を下限で出す。`deferred` / `rateLimited` は上記ゲートの休止で、これもエラー扱いにしない（`AccountView.pausedUntil`）
-- `Models.swift` 設定（`~/.config/quotaback/config.json`）。`AccountConfig.provider` は省略時 "claude"
+- `Models.swift` 設定（`~/.config/quotaback/config.json`）。`AccountConfig.provider` は省略時 `Providers.defaultID`（"claude"）
+  - `AppConfig` / `AccountConfig` が知っているのは `language` / `accounts` と、アカウントの `email` / `emoji` / `label` / `provider` だけ。それ以外のキーは `extras`（`Core/JSONValue.swift` の `JSONValue`）にそのまま持って書き戻す。プロバイダ固有の設定はプロバイダが `extras` から自分で読み、`UsageProvider.validate(config:)` で検査する（壊れていたら `AppConfig.read` が失敗し、壊れた JSON と同じく前の設定を使い続ける）。具体的なプロバイダの名前を知るのは `Providers`（`all` と `defaultID`）だけ（#46）
   - アカウントは `email`（識別子）と任意の `emoji`・`label`。メニューバーは emoji → label → メールの頭文字。パネルの見出しは emoji ＋（label、無ければメールの @ より前。別のメールと重なるときだけ全体）。旧キー `name` も `email` として読む（書くときは `email`）
   - 「観測できたアカウントは必ず config.json にある」状態を保つ。取得のたびに（`--once` も）、設定に無いアカウントを `email` だけで末尾に書き足す（`AppConfig.registerAccounts`）。書く直前にファイルを読み直して足すだけで、読めない（壊れている）ときは触らない。持ち主不明（"?" 始まり）は足さない
 - `Core/L10n.swift` 文言（en / ja）。画面・エラー・`--once` の文字列はすべてここに置く。言語は config.json の `language`、省略時は英語。枠の名前（"Current session" など）は Claude Code / Codex の表示に合わせて英語のまま。エラーなどは取得時に文字列にするので、`language` を変えたら取り直す
@@ -87,7 +88,7 @@ Claude Code の `/usage` に出る「利用上限の消費率」を、**2つの�
 - 2026-10-01 の実例：`/login` の途中（16:38:56）に一度検知して W を取得、ログイン完了後は当時の15秒間隔＋3秒待ちが間に合わず、ユーザーが「更新」を押した（16:40:19）。これを受けて2秒間隔・1秒待ち・パネルを開いたときの確認・`activity.log` を追加
 - 2026-10-11 の実例（#13）：P のトークンが期限切れ→更新（ハッシュが変わる）の後、`/login` で `.claude.json` だけが W を指し、Keychain は P のトークンのまま約36時間続いた。(2) は既知のハッシュにしか効かず、P の観測が W として記録され続けた。これを受けて (3) と、まとめて取り消す (2) の拡張を追加
 - 周期の要約（`cycles.jsonl`）：Analytics 用に、周期1つにつき1行（`account` / `key` / `title` / `cadence` / `resetsAt` / `firstObservedAt` / `lastObservedAt` / `finalPercent` / `peakPercent` / `observations`）を残し、間引かない。同じアカウント・枠の観測を resetsAt 順に並べ、隣どうしが `sameCycle`（1分以内）なら同じ周期とする。後ろに別の周期の観測があるか、`now` が resetsAt + 60秒を過ぎたら閉じたとみなし、まだ要約に無ければ追記する。これを `load`（35日の間引きの前の全行で）・`record` の後（上書き前の latest も含めて）・`UsageEngine.refresh` の後に呼ぶので、新しい周期の観測・時間経過・初回の backfill が同じコードになる。resetsAt が無い枠（未使用の session）は要約しない。一度も観測できなかった周期は行が無い（0% ではない）。下限かどうかは保存せず、読む側が `resetsAt - lastObservedAt` で判断する。要約済みの周期に後から観測が来ても書き換えない。取り違えを `retract` で取り消したときは、その直後に `rebuildCycles` で作り直す（何も消えなかったときは作り直さない。#19）。手で生ログを直したときは `--rebuild-cycles`。どちらも生ログで作り直せない古い周期の行は残す。`observations` は保存された観測時刻の数で、取得回数ではない
-- 複数プロバイダ：保存キーは `provider:account`、枠の周期は観測ごとに `Cadence` として持つ。プロバイダを足すときは `UsageProvider` を実装して `Providers.all` に入れる（表示名・ロゴ・ログインもそこで決まる。`AccountLogin` / `BrowserLogin` / `ProviderIcon` / `AccountView` は触らない）
+- 複数プロバイダ：保存キーは `provider:account`、枠の周期は観測ごとに `Cadence` として持つ。プロバイダを足すときは `UsageProvider` を実装して `Providers.all` に入れる（設定も `extras` から自分で読む。表示名・ロゴ・ログインもそこで決まる。`AccountLogin` / `BrowserLogin` / `ProviderIcon` / `AccountView` は触らない）
 
 ## Codex の確認状況（2026-10-02, codex-cli 0.147.0）
 - `~/.codex/auth.json` のキー: `OPENAI_API_KEY`, `auth_mode`, `last_refresh`, `tokens{access_token, account_id, id_token, refresh_token}`

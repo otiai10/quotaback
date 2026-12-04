@@ -13,13 +13,26 @@ protocol UsageProvider {
     var login: LoginCommand? { get }
     /// Lists the targets to observe (credential locations) from the config
     func targets(config: AppConfig) -> [PollTarget]
+    /// Throws if the provider's own settings in the config (`AppConfig.extras` / `AccountConfig.extras`) are malformed,
+    /// so a typo mid-edit is rejected like broken JSON instead of silently changing what is observed
+    func validate(config: AppConfig) throws
+}
+
+extension UsageProvider {
+    func validate(config: AppConfig) throws {}
 }
 
 enum Providers {
     static let all: [UsageProvider] = [ClaudeProvider(), CodexProvider()]
+    /// The provider of an account whose `provider` is omitted in config.json (configs from before Codex support)
+    static let defaultID = ClaudeProvider.id
 
     static func targets(config: AppConfig) -> [PollTarget] {
         all.flatMap { $0.targets(config: config) }
+    }
+
+    static func validate(_ config: AppConfig) throws {
+        for provider in all { try provider.validate(config: config) }
     }
 
     /// The provider with this id, or nil for an unknown one
